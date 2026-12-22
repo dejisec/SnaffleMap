@@ -1,0 +1,2 @@
+# Byte-exact fixtures (CRLF/LF mixes, cp1252, UTF-16LE): never normalise.
+tests/fixtures/snaffler/** -text

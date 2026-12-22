@@ -1,32 +1,69 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>SnaffleMap Evidence Pack</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SnaffleMap evidence pack</title>
 <style>
-  body { font-family: 'Segoe UI', system-ui, sans-serif; color: #111; max-width: 820px; margin: 24px auto; padding: 0 16px; }
-  h1 { font-size: 20px; } h2 { font-size: 15px; border-bottom: 1px solid #ddd; padding-bottom: 4px; margin-top: 28px; }
-  .meta { font-size: 13px; } .meta b { display: inline-block; min-width: 130px; }
-  code, pre { font-family: 'Consolas', monospace; background: #f4f4f6; }
-  pre { padding: 8px; border: 1px solid #e3e3e8; border-radius: 4px; white-space: pre-wrap; word-break: break-all; font-size: 12px; }
-  .sev { font-weight: 700; } .cred { color: #b00; }
-  @media print { h2 { page-break-inside: avoid; } a { color: #000; } }
-</style></head><body>
-<h1>SnaffleMap Evidence Pack</h1>
-<p>{{ count }} finding(s).</p>
-{% for v in views %}
-<h2>{{ v.title }} — <span class="sev">{{ v.severity }}</span> ({{ v.tier }} {{ v.score }})</h2>
-<div class="meta">
-  <div><b>Host:</b> {{ v.host }}</div>
-  <div><b>Path:</b> <code>{{ v.path }}</code></div>
-  <div><b>Score:</b> {{ v.score }}/100 ({{ v.tier }})</div>
-  {% if v.why %}<div><b>Why it matters:</b> {{ v.why }}</div>{% endif %}
-  {% if v.action %}<div><b>Recommended action:</b> <code>{{ v.action }}</code></div>{% endif %}
-  {% if v.credentials %}<div><b>Credentials:</b><ul>
-    {% for c in v.credentials %}<li class="cred">{{ c.type }}: {% if c.username %}{{ c.username }} : {% endif %}<code>{{ c.secret }}</code></li>{% endfor %}
-  </ul></div>{% endif %}
-  {% if v.snippet %}<div><b>Matched:</b><pre>{{ v.snippet }}</pre></div>{% endif %}
-  {% if v.context and v.context != v.snippet %}<div><b>Context:</b><pre>{{ v.context }}</pre></div>{% endif %}
-  <div><b>Remediation:</b> {{ v.remediation }}</div>
-  <div><b>Sources:</b> {{ v.sources | join(", ") }}</div>
-  <div><b>Finding ID:</b> <code>{{ v.id }}</code></div>
+  :root { --dim: #5d6268; --line: #dcdfe3; --well: #f4f5f6; }
+  body { max-width: 820px; margin: 0 auto; padding: 32px 24px 64px; background: #fff; color: #1a1c1f; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
+  h1 { margin: 0 0 16px; font-size: 24px; line-height: 1.25; font-weight: 600; }
+  h2 { margin: 44px 0 12px; padding-bottom: 8px; border-bottom: 1px solid #a9aeb6; font-size: 17px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
+  h3, b { font-size: 14px; font-weight: 600; }
+  h3 { margin: 22px 0 6px; overflow-wrap: anywhere; }
+  dl { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 4px 16px; margin: 6px 0; }
+  dt { color: var(--dim); } dd { margin: 0; max-width: 75ch; overflow-wrap: anywhere; }
+  a { color: #1a59b8; text-underline-offset: 2px; }
+  code, pre { font: 12.5px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; overflow-wrap: anywhere; white-space: pre-wrap; }
+  pre { margin: 6px 0 12px; padding: 10px 12px; background: var(--well); border: 1px solid var(--line); border-radius: 5px; }
+  .detector, .cred { margin-top: 18px; }
+  .detector ul { margin: 6px 0; padding-left: 18px; color: var(--dim); }
+  .provenance { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .sev::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--c); }
+  .sev-Black { --c: #000; } .sev-Red { --c: #d92f2a; } .sev-Yellow { --c: #dba800; } .sev-Green { --c: #2f8f4b; } .sev-Gray { --c: #878c94; }
+  @page { margin: 15mm; }
+  @media (max-width: 560px) { dl { grid-template-columns: minmax(0, 1fr); gap: 0; } dd { margin-bottom: 8px; } }
+  @media print {
+    body { max-width: none; margin: 0; padding: 0; font-size: 10.5pt; }
+    .detector, pre { break-inside: avoid; }
+    h2, h3 { break-after: avoid; }
+    a { color: #000; }
+    .sev::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<h1>SnaffleMap evidence pack</h1>
+{% macro value(row) %}{% if row.href is not none %}<a href="{{ row.href }}">{{ row.value }}</a>{% elif row.code %}<code>{{ row.value }}</code>{% else %}{{ row.value }}{% endif %}{% endmacro %}
+{% macro rows(items) %}
+<dl>
+{% for row in items %}
+  <dt>{{ row.label }}</dt><dd>{{ value(row) }}</dd>
+{% endfor %}
+</dl>
+{% endmacro %}
+<div class="provenance">{{ rows(header) }}</div>
+{% for section in sections %}
+<section>
+<h2 class="sev sev-{{ section.severity }}">{{ loop.index }}. {{ section.title }} ({{ section.severity }}{% if section.tier %}, {{ section.tier }} {{ section.score }}{% endif %})</h2>
+{{ rows(section.rows) }}
+{% if section.remediation %}<dl><dt>Remediation</dt><dd>{{ section.remediation }}</dd></dl>{% endif %}
+{% for det in section.detectors %}
+<div class="detector"><b>{{ det.label }}</b>
+{{ rows(det.rows) }}
+{% if det.notes %}<ul>{% for note in det.notes %}<li>{{ note }}</li>{% endfor %}</ul>{% endif %}
 </div>
 {% endfor %}
-</body></html>
+{% if section.credentials %}<div class="cred"><b>Credentials</b>{{ rows(section.credentials) }}</div>{% endif %}
+{% for hit in section.hits %}
+<h3>{{ hit.heading }}</h3>
+{{ rows(hit.rows) }}
+{% for block in hit.blocks %}
+<div><b>{{ block.label }}</b><pre>{{ block.text }}</pre></div>
+{% endfor %}
+{% endfor %}
+</section>
+{% endfor %}
+</body>
+</html>

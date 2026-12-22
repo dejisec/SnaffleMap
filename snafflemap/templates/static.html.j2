@@ -1,81 +1,121 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>SnaffleMap Report</title>
-<style>
-  body { background: #1a1a2e; color: #e0e0e0; font-family: monospace; margin: 20px; }
-  table { border-collapse: collapse; width: 100%; margin-bottom: 20px; }
-  th, td { border: 1px solid #333; padding: 6px 10px; text-align: left; }
-  th { background: #16213e; }
-  pre { margin: 0; white-space: pre-wrap; word-wrap: break-word; }
-  h2 { margin-top: 30px; }
-  .sev-Black { background: rgba(155,89,182,0.15); }
-  .sev-Red { background: rgba(231,76,60,0.15); }
-  .sev-Yellow { background: rgba(243,156,18,0.15); }
-  .sev-Green { background: rgba(39,174,96,0.15); }
-  .sev-Gray { background: rgba(149,165,166,0.15); }
-</style>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{ csp }}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>SnaffleMap findings</title>
+<style>{{ style }}</style>
 </head>
 <body>
-<h1>SnaffleMap Static Report</h1>
+{#- A path may break after a backslash, before it has to break inside a name. #}
+{%- macro path(text) %}{% for part in (text | visible).split("\\") %}{{ part }}{% if not loop.last %}\<wbr>{% endif %}{% endfor %}{% endmacro %}
+{%- macro path_cell(f, url) %}
+{{ path(f.path) }}{% if url %} <a href="{{ url }}">[folder]</a>{% endif %}
+{%- if f.alt_path is defined and f.alt_path %}<br><span class="extra">as: {{ path(f.alt_path) }}</span>{% endif %}
+{%- if f.via_dfs %}<br><span class="extra">server: {{ path(f.server_path) }}</span>{% endif %}
+{%- endmacro %}
+{%- macro optional_heads() %}{% if scored %}<th class="score">Score</th>{% endif %}{% if noted %}<th class="status">Status</th>{% endif %}{% endmacro %}
+{%- macro optional_cells(r) %}{% if scored %}<td class="short">{{ r.score }}</td>{% endif %}{% if noted %}<td>{{ r.status | visible }}</td>{% endif %}{% endmacro %}
+<h1>SnaffleMap findings</h1>
+<dl class="provenance">
+{%- for label, value in provenance %}
+<dt>{{ label }}</dt><dd>{{ value }}</dd>
+{%- endfor %}
+</dl>
+{%- if redaction != "none" %}
+<p class="redacted">Redacted ({{ redaction }}): secrets in this page are masked.</p>
+{%- endif %}
+<p class="note">Times are UTC; sizes are Snaffler's (1kB = 1024 bytes, ~ when rounded in the log). Files show only R: Snaffler does not assess write access to files.</p>
 
-{% for sev in severities %}
-{% set group = result_set.files | selectattr("severity", "equalto", sev) | list %}
-{% if group %}
-<h2>{{ sev.value }} ({{ group | length }} findings)</h2>
-<table>
-<tr><th>Rule</th><th>Perms</th><th>Path</th><th>Size</th><th>Modified</th><th>Snippet</th></tr>
-{% for f in group %}
-{% set perms = ("R" if f.can_read else "-") + ("W" if f.can_write else "-") + ("M" if f.can_modify else "-") %}
-{% set size = f.file_size | human_size %}
-{% set date = f.modified_date.strftime("%Y-%m-%d") if f.modified_date else "" %}
-<tr class="sev-{{ sev.value }}">
-  <td>{{ f.rule_name }}</td>
-  <td>{{ perms }}</td>
-  {% set parent_url = "file:///" + (f.file_path | replace("\\", "/")).rsplit("/", 1)[0] %}
-  <td>{{ f.file_path }} <a href="{{ parent_url }}">[folder]</a></td>
-  <td>{{ size }}</td>
-  <td>{{ date }}</td>
-  <td><pre>{{ f.match_context }}</pre></td>
+<h2>Files ({{ files | length }})</h2>
+{%- if not file_groups %}
+<p>(none)</p>
+{%- endif %}
+{%- for sev, group in file_groups %}
+<h3 class="sev sev-{{ sev.value }}">{{ sev.value }} ({{ group | length }})</h3>
+<table class="files">
+<thead><tr><th class="id">ID</th><th class="rule">Rule</th><th class="perms">Perms</th><th>Path</th><th class="size">Size</th><th class="date">Modified (UTC)</th>{{ optional_heads() }}<th>Context</th></tr></thead>
+<tbody>
+{%- for r in group %}
+{%- set f = r.finding %}
+<tr>
+<td><code>{{ f.finding_id }}</code></td>
+<td>{{ f.rule_name | visible }}</td>
+<td class="short">{{ f | perms }}</td>
+<td class="path">{{ path_cell(f, f.path | folder_url) }}</td>
+<td class="short">{% if not f.size_exact %}~{% endif %}{{ f.file_size | human_size }}</td>
+<td class="short">{{ f.modified_date | snaffler_utc }}</td>
+{{ optional_cells(r) }}
+<td><pre>{{ f.display_context | replace("\r\n", "\n") | replace("\r", "\n") | visible(keep="\n\t") }}</pre></td>
 </tr>
-{% endfor %}
+{%- endfor %}
+</tbody>
 </table>
-{% endif %}
-{% endfor %}
+{%- endfor %}
 
-{% set all_shares = result_set.shares %}
-{% if all_shares %}
-<h2>SHARES ({{ all_shares | length }} findings)</h2>
+<h2>Shares ({{ shares | length }})</h2>
+{%- if shares %}
 <table>
-<tr><th>Severity</th><th>Perms</th><th>Path</th><th>Host</th><th>Share</th></tr>
-{% for s in all_shares %}
-{% set perms = ("R" if s.can_read else "-") + ("W" if s.can_write else "-") + ("M" if s.can_modify else "-") %}
-<tr class="sev-{{ s.severity.value }}">
-  <td>{{ s.severity.value }}</td>
-  <td>{{ perms }}</td>
-  {% set share_url = "file:///" + s.share_path.replace("\\", "/") %}
-  <td>{{ s.share_path }} <a href="{{ share_url }}">[folder]</a></td>
-  <td>{{ s.hostname }}</td>
-  <td>{{ s.share_name }}</td>
+<thead><tr><th>ID</th><th>Severity</th><th>Perms</th><th>Share</th><th>Comment</th>{{ optional_heads() }}</tr></thead>
+<tbody>
+{%- for r in shares %}
+{%- set s = r.finding %}
+<tr>
+<td><code>{{ s.finding_id }}</code></td>
+<td><span class="sev sev-{{ s.severity.value }}">{{ s.severity.value }}</span></td>
+<td class="short">{{ s | perms }}</td>
+<td class="path">{{ path_cell(s, s.path | file_url) }}</td>
+<td>{{ (s.comment or "") | visible }}</td>
+{{ optional_cells(r) }}
 </tr>
-{% endfor %}
+{%- endfor %}
+</tbody>
 </table>
-{% endif %}
+{%- else %}
+<p>(none)</p>
+{%- endif %}
 
-{% set all_dirs = result_set.dirs %}
-{% if all_dirs %}
-<h2>DIRECTORIES ({{ all_dirs | length }} findings)</h2>
+<h2>Directories ({{ dirs | length }})</h2>
+{%- if dirs %}
 <table>
-<tr><th>Severity</th><th>Path</th><th>Host</th></tr>
-{% for d in all_dirs %}
-<tr class="sev-{{ d.severity.value }}">
-  <td>{{ d.severity.value }}</td>
-  {% set dir_url = "file:///" + d.dir_path.replace("\\", "/") %}
-  <td>{{ d.dir_path }} <a href="{{ dir_url }}">[folder]</a></td>
-  <td>{{ d.hostname }}</td>
+<thead><tr><th>ID</th><th>Severity</th><th>Directory</th>{{ optional_heads() }}</tr></thead>
+<tbody>
+{%- for r in dirs %}
+{%- set d = r.finding %}
+<tr>
+<td><code>{{ d.finding_id }}</code></td>
+<td><span class="sev sev-{{ d.severity.value }}">{{ d.severity.value }}</span></td>
+<td class="path">{{ path_cell(d, d.path | file_url) }}</td>
+{{ optional_cells(r) }}
 </tr>
-{% endfor %}
+{%- endfor %}
+</tbody>
 </table>
-{% endif %}
+{%- else %}
+<p>(none)</p>
+{%- endif %}
+{%- if gone %}
 
+<h2>GONE SINCE BASELINE ({{ gone | length }})</h2>
+<table>
+<thead><tr><th>ID</th><th>Status</th><th>Severity</th><th>Type</th><th>Rule</th><th>Path</th><th>Reason</th></tr></thead>
+<tbody>
+{%- for r in gone %}
+{%- set f = r.finding %}
+<tr>
+<td><code>{{ f.finding_id }}</code></td>
+<td>{{ r.delta_status }}</td>
+<td><span class="sev sev-{{ f.severity.value }}">{{ f.severity.value }}</span></td>
+<td>{{ f.kind }}</td>
+<td>{{ (f.rule_name if f.rule_name is defined else "") | visible }}</td>
+<td class="path">{{ path_cell(f, none) }}</td>
+<td>{{ r.delta_reason | visible }}</td>
+</tr>
+{%- endfor %}
+</tbody>
+</table>
+{%- endif %}
 </body>
 </html>

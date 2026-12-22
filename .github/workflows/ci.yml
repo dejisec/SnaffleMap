@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # With CI set, tests that need node fail without it instead of skipping.
+  CI: "true"
+  FORCE_COLOR: "0"
+
+jobs:
+  check:
+    name: lint, types, JavaScript, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "22"
+      # setup-uv has no floating major tag after v7.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Lint, types and JavaScript
+        run: scripts/check.sh lint js
+      - name: Build sdist and wheel
+        run: uv build -o dist
+      - name: Check the wheel carries data and templates
+        run: |
+          set -eu
+          listing="$(unzip -l dist/*.whl)"
+          for f in snafflemap/data/snaffler_rules.json \
+                   snafflemap/data/triage-sidecar.schema.json \
+                   snafflemap/templates/report/shell.html.j2 \
+                   snafflemap/templates/report/js/app.js \
+                   snafflemap/templates/evidence.html.j2; do
+            grep -qF "$f" <<<"$listing" || { echo "missing from wheel: $f"; exit 1; }
+          done
+          # The bundled rule table is GPL-3.0: its licence must ship with it.
+          for f in licenses/LICENSE licenses/NOTICE licenses/LICENSES/GPL-3.0-only.txt; do
+            grep -qF "dist-info/$f" <<<"$listing" || { echo "missing from wheel: $f"; exit 1; }
+          done
+          unzip -p dist/*.whl '*.dist-info/METADATA' \
+            | grep -qx 'License-Expression: MIT AND GPL-3.0-only'
+          if tar tzf dist/*.tar.gz | grep -E '/\.(claude|playwright-mcp|impeccable|venv)/'; then
+            echo "sdist contains local state"; exit 1
+          fi
+      - name: Install the wheel in a fresh venv and run it
+        run: |
+          set -eu
+          expected="$(uv version --short --color never)"
+          uv venv "$RUNNER_TEMP/smoke"
+          uv pip install --python "$RUNNER_TEMP/smoke/bin/python" dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/smoke/bin/snafflemap" --version | tee version.txt
+          grep -qx "snafflemap, version $expected" version.txt
+          "$RUNNER_TEMP/smoke/bin/python" -m snafflemap --version
+          "$RUNNER_TEMP/smoke/bin/snafflemap" \
+            "$GITHUB_WORKSPACE/tests/fixtures/snaffler/tsv_current_upstream.tsv" \
+            -f all -f evidence -o out
+          ls out
+          test -s out/tsv_current_upstream-report.html
+          test -s out/tsv_current_upstream.jsonl
+
+  test:
+    name: pytest (Python ${{ matrix.python }}, ${{ matrix.dependencies }} dependencies)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: "3.12"
+            dependencies: lowest
+            uv-flags: --isolated --resolution lowest-direct
+          - python: "3.15"
+            dependencies: locked
+            uv-flags: --locked
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "22"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+      - name: Test
+        run: scripts/check.sh test
+        env:
+          UV_FLAGS: ${{ matrix.uv-flags }}

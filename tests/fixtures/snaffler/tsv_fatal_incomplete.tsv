@@ -1,0 +1,42 @@
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:40:00Z	[Info]	Parsing args...
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:40:00Z	[Info]	Parsed args successfully.
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:40:00Z	[Info]	Invoking DFS Discovery because no ComputerTargets or PathTargets were specified
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:40:00Z	[Info]	Getting DFS paths from AD.
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:40:01Z	[Info]	Found 0 DFS Shares in 0 namespaces.
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:40:01Z	[Info]	Invoking full domain computer discovery.
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:40:01Z	[Info]	Getting computers from AD.
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:40:02Z	[Info]	Got 5 computers from AD.
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:40:02Z	[Info]	Starting to look for readable shares...
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:40:02Z	[Info]	Created all sharefinder tasks.
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:40:02Z	[Share]	Green	\\DC01.corp.local\NETLOGON	R
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:40:02Z	[File]	Red	KeepCmdCredentials	R			net use .{0,300} /user:	207	2024-01-15 08:30:12Z	\\DC01.corp.local\NETLOGON\logon.bat		@echo off\nREM Drive mappings - see C:\new-starters\README.txt\nnet use H: \\FS01.corp.local\Users\%USERNAME% /persistent:no\nnet use P: \\FS01.corp.local\Projects /user:CORP\svc_map	W1nter2024!\nexit /b 0\n
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:40:03Z	[Share]	Green	\\DC01.corp.local\SYSVOL	R
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:40:03Z	[File]	Red	KeepPassOrKeyInCode	R			passw?o?r?d\s*=\s*[\'\"][^\'\"]....	528	2019-04-11 09:12:44Z	\\DC01.corp.local\SYSVOL\corp.local\Policies\{31B2F340-016D-11D2-945F-00C04FB984F9}\Machine\Preferences\Groups\Groups.xml		-8B1A-D9BDE98BA1D1}"\ name="Administrator\ \(built-in\)"\ image="2"\ changed="2019-04-11\ 09:12:44"\ uid="\{A1B2C3D4-0E5F-4A6B-8C7D-9E0F1A2B3C4D}"><Properties\ action="U"\ newName=""\ fullName=""\ description=""\ cpassword="j1Uyj3Vx8TY9LtLZil2uAuZkFQA/4latT76ZwgdHdhw"\ changeLogon="0"\ noChange="1"\ neverExpires="1"\ acctDisabled="0"\ subAuthority="RID_ADMIN"\ userName="Administrator\ \(built-in\)"/></User>\r\n</Groups>
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:45:00Z	[Info]	Status Update: 
+ShareFinder Tasks Completed: 0
+ShareFinder Tasks Remaining: 5
+ShareFinder Tasks Running: 5
+TreeWalker Tasks Completed: 6
+TreeWalker Tasks Remaining: 2
+TreeWalker Tasks Running: 2
+FileScanner Tasks Completed: 1
+FileScanner Tasks Remaining: 1
+FileScanner Tasks Running: 1
+144MB RAM in use.
+
+Insufficient FileScanner queue size, rebalancing workload.
+Max ShareFinder Threads: 20
+Max TreeWalker Threads: 21
+Max FileScanner Threads: 19
+Been Snafflin' for 00:05:00.0156250 and we ain't done yet...
+
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:52:10Z	[Info]	Parsing args...
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:52:10Z	[Info]	Parsed args successfully.
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:52:10Z	[Info]	Invoking DFS Discovery because no ComputerTargets or PathTargets were specified
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:52:10Z	[Info]	Getting DFS paths from AD.
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:52:10Z	[Info]	Found 0 DFS Shares in 0 namespaces.
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:52:10Z	[Info]	Invoking full domain computer discovery.
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:52:10Z	[Info]	Getting computers from AD.
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:52:11Z	[Info]	Got 0 computers from AD.
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:52:11Z	[Error]	Didn't find any domain computers. Seems weird. Try pouring water on it.
+[CORP\jdoe@WKS-ATK01]	2026-12-02 16:52:11Z	[Fatal]	Terminate was called

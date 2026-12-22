@@ -1,167 +1,93 @@
 # SnaffleMap
 
-Parse, filter, and export [Snaffler](https://github.com/SnaffCon/Snaffler) output.
+SnaffleMap reads [Snaffler](https://github.com/SnaffCon/Snaffler) logs, merges duplicate
+findings, scores them and pulls out credentials. It writes an offline HTML report for triage,
+or text, CSV, JSONL and evidence files.
 
-![Interactive Report Dashboard](assets/workbench.png)
-
-It reads both TSV (`-y` flag) and JSON (`-t JSON` flag), drops duplicates, then filters and sorts what's left. Export to text, CSV, static HTML, or a single-file interactive report.
+![The interactive report: findings by severity, with a connection string open in the detail pane](.github/workbench.png)
 
 ## Install
 
-Run it directly:
+You need Python 3.12 or later. SnaffleMap is not on PyPI.
 
 ```bash
-uvx git+https://github.com/dejisec/SnaffleMap results.tsv --format report
+uv tool install git+https://github.com/dejisec/SnaffleMap
 ```
 
-Or install:
+`pipx install git+https://github.com/dejisec/SnaffleMap` works too. From a checkout, run
+`uv tool install .`. To try it without installing:
 
 ```bash
-pipx install git+https://github.com/dejisec/SnaffleMap
-pip install git+https://github.com/dejisec/SnaffleMap
+uvx --from git+https://github.com/dejisec/SnaffleMap snafflemap --help
 ```
 
-## Usage
+## Quick start
+
+Run Snaffler with TSV output (`-y`):
+
+```text
+Snaffler.exe -s -o snaffler.tsv -y
+```
+
+Use `-t json` instead of `-y` if file names may contain characters outside the host's code
+page. Plain logs work as well, but TSV and JSON are more exact. See
+[Which Snaffler flags to use](docs/snaffler-input.md#which-snaffler-flags-to-use).
+
+Then build the report and open `out/snaffler-report.html` in a browser:
 
 ```bash
-# Parse TSV and print a formatted text summary
-snafflemap results.tsv
-
-# Generate an interactive HTML report
-snafflemap results.tsv --format report --output-dir ./results
-
-# Focus on the high-severity stuff
-snafflemap results.tsv --severity Black,Red --format report
-
-# Filter by keyword and file extension
-snafflemap results.tsv --keyword password --ext .kdbx,.pfx --format csv
-
-# Export everything at once
-snafflemap results.tsv --format all --output-dir ./results
-
-# Merge several Snaffler runs into one named report
-snafflemap run1.tsv run2.tsv host3.json --name engagement --format report
-
-# Emit a JSONL baseline (round-trippable; feeds delta mode later)
-snafflemap results.tsv --format jsonl --name baseline
-
-# CI gate: exit 2 if any Black/Red findings remain
-snafflemap results.tsv --fail-on Black,Red --quiet
-
-# Re-rank by exploitability and keep only the high-value quick wins
-snafflemap results.tsv --min-score 50 --sort-by score --format report
-
-# Show only Critical-tier findings as JSONL (with detectors and extracted creds)
-snafflemap results.tsv --tier Critical --format jsonl
-
-# Add your own detectors and extractors on top of the built-ins
-snafflemap results.tsv --catalog my-detectors.toml --format jsonl
+snafflemap snaffler.tsv -f report -o out
 ```
 
-Run `snafflemap --help` for the full list of filters, sort options, and output modes.
-
-## Export Formats
-
-| Format | Flag | What you get |
-|--------|------|--------------|
-| TXT | `--format txt` | ASCII tables grouped by severity |
-| CSV | `--format csv` | Full-data export for Excel or pandas |
-| HTML | `--format html` | Static styled table, no JavaScript |
-| Report | `--format report` | Interactive report in one file |
-| JSONL | `--format jsonl` | One finding per line (with a stable `id`), round-trippable |
-| Evidence | `--format evidence` | Deliverable Markdown plus print-ready HTML (one file per finding with `--evidence-split`); redact with `--redact` |
-| All | `--format all` | All of the above |
-
-## Engagement Workflows
-
-### Delta / Diff Mode
-
-To track what changed between Snaffler runs, diff a scan against a JSONL baseline. Each finding gets labeled `new`, `persisted`, `escalated`, or `resolved`, and a summary line goes to stderr.
+More examples:
 
 ```bash
-# Retest: diff this scan against previous JSONL baseline
-snafflemap new.tsv --delta week1.jsonl --format report
+# Several logs in one report: out/corp-report.html
+snafflemap snaffler.tsv snaffler.json -f report -o out -n corp
 
-# Only what's new since the baseline
-snafflemap new.tsv --delta week1.jsonl --delta-only new --format jsonl
+# Black and Red .kdbx and .xml files, as CSV
+snafflemap snaffler.tsv --query 'sev:>=red ext:.kdbx|.xml' -f csv -o out
+
+# What is new since last week's scan
+snafflemap snaffler.tsv -f jsonl -n week1 -o out
+snafflemap snaffler.log --delta out/week1.jsonl -f report -o out
+
+# Text, CSV, HTML, report and JSONL
+snafflemap snaffler.tsv -f all -o out
 ```
 
-When you pass `--delta`, the report keeps each finding's delta status. You can query it in the workbench with `delta:new`, `delta:escalated`, `delta:persisted`, or `delta:resolved`.
+Without `-f`, SnaffleMap writes a text file. `snafflemap -h` shows the common options and
+`--help` shows all of them.
 
-### Evidence Packs
+## What it does
 
-```bash
-# Deliverable evidence pack (Markdown + print-ready HTML), secrets masked
-snafflemap results.tsv --format evidence --redact partial --tier Critical,High
+- Reads plain, TSV and JSON logs, including UTF-16 console captures and logs of runs that were
+  killed.
+- Explains why a finding matters and gives a command to run, with 62 built-in detectors.
+  You can [add your own](docs/catalog.md#your-own-catalog).
+- Extracts credentials from the match context: connection strings, `unattend.xml`, GPP, Cisco
+  configs, private keys and others.
+- Filters with one query language on the command line and in the report.
+- Keeps triage in the report: status, stars, notes and suppressions, by keyboard.
+- Writes a loot script for smbclient or impacket from the files you pick.
+- Compares scans and tells a fixed finding from one the new scan never looked for.
 
-# One file per finding (useful for ticket-per-finding workflows)
-snafflemap results.tsv --format evidence --evidence-split
+## Documentation
 
-# No redaction (internal use)
-snafflemap results.tsv --format evidence --redact none
-```
+| | |
+| --- | --- |
+| [Snaffler input](docs/snaffler-input.md) | Snaffler flags, encodings, versions, incomplete logs, `--mirror-dir` |
+| [Command line](docs/cli.md) | All options, sorting, exit codes for scripts |
+| [Query language](docs/query.md) | Syntax, fields, examples |
+| [Interactive report](docs/report.md) | Views, keyboard, saving your work, loot script |
+| [Triage](docs/triage.md) | Snaffler's levels, scores, triage files, suppressions |
+| [Outputs](docs/outputs.md) | Formats, redaction, evidence packs, CSV and JSONL fields |
+| [Comparing scans](docs/delta.md) | `--delta`, statuses, when a finding counts as resolved |
+| [Detection catalog](docs/catalog.md) | Detectors, extractors, your own TOML |
+| [Contributing](CONTRIBUTING.md) | Setup, checks, test data |
 
-`--redact` options:
+## License
 
-| Value | Behaviour |
-|-------|-----------|
-| `none` (default) | Secrets printed as-is |
-| `partial` | First and last two characters shown; the middle becomes `…` |
-| `full` | Secret replaced with `[REDACTED]` |
-
-Note: `--format evidence` is left out of `--format all` on purpose.
-
-## Interactive Report
-
-The interactive report (`--format report`) is one HTML file with no external dependencies. It has three modes, a dark/light theme toggle, and triage state that survives reloads and can be passed between operators.
-
-### Workbench
-
-Type into the query bar and the findings list updates live. Queries mix free text with typed filters:
-
-```
-rule:KeepPass host:DC01 share:SYSVOL path:*.kdbx ext:kdbx
-status:confirmed-loot sev:black|red score:>50 size:>1mb
-type:share crackable:true delta:new
-```
-
-A slide-over facet rail counts findings by severity, host, share, rule, and type; click a facet to add it to the query. The rail also holds saved views, both built-in presets and queries you've saved yourself. Pick a finding and a detail pane opens: the snippet with the match highlighted (and an optional unescape), detector actions, loot-retrieval commands, and inline triage controls. Retrieval covers `smbclient` and `impacket-smbclient`; crackable findings also get a detector-specific command like `gpp-decrypt` or `hashcat`.
-
-### Map
-
-The Map view draws every host, share, and loot file as a collapsible tree. Each node has a severity-colored dot and a count badge. Click a host or share to filter the workbench down to that node.
-
-### Report mode
-
-A narrative rendering that prints and exports to PDF cleanly, meant to hand off as a deliverable.
-
-### Triage
-
-Every finding has a status (`new`, `triaged`, `confirmed-loot`, `false-positive`, or `reported`), a star, and timestamped notes. State is keyed on a stable `finding_id` derived from the path, so it survives re-runs. Bulk-select to set status or toggle stars across many findings at once.
-
-**Export / import:** download a `triage-<name>.json` sidecar, or import and merge one from another operator (last write wins by `updated_at`; notes get unioned). You can also pre-bake a sidecar at ingest time:
-
-```bash
-# Re-open last week's triage on a fresh scan (carried by finding_id)
-snafflemap new.tsv --triage week1-triage.json --format report
-# Apply a reusable suppression list
-snafflemap results.tsv --suppress org-suppressions.json --format report
-```
-
-**Suppression:** suppress findings by rule name — they're hidden by default and exported with the sidecar, so you can share a reusable org-level list through `--suppress`. (The sidecar format also carries `path`-glob and `detector`-id suppressions, but only rule-name suppressions are currently applied in the report.)
-
-### Loot-script export
-
-Download a ready-to-run bash script covering every file finding currently in the filter, or just the ones you selected. Each file gets `smbclient` and `impacket-smbclient` retrieval commands.
-
----
-
-## Detection & Scoring
-
-SnaffleMap matches findings against a built-in catalog of patterns worth chasing:
-GPP cpassword, KeePass, private keys, web.config and appsettings, unattend,
-AWS credentials and Azure publish settings, kubeconfig, and more. When it can, it pulls
-out the credential and assigns an exploitability score (0-100) and a tier
-(Critical/High/Medium/Low). Filter with `--min-score` or `--tier`, sort with
-`--sort-by score`, and add your own patterns with `--catalog custom.toml`. The
-JSONL export includes the full `enrichment` block.
+SnaffleMap's code is [MIT](LICENSE). The bundled rule table and the test suite contain
+Snaffler material and are [GPL-3.0-only](LICENSES/GPL-3.0-only.txt), so the package as a whole
+is `MIT AND GPL-3.0-only`. [NOTICE](NOTICE) lists the files.

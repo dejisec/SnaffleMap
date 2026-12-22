@@ -1,0 +1,75 @@
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:00Z [Info] Parsing args...
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:00Z [Degub] Enabled logging to stdout.
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:00Z [Info] Read config file from C:\Tools\edge.toml
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:00Z [Info] Parsed args successfully.
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:00Z [Degub] Set verbosity level to trace.
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:00Z [Info] Invoking DFS Discovery because no ComputerTargets or PathTargets were specified
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:00Z [Info] Getting DFS paths from AD.
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:00Z [Trace] No DC or domain specified, setting current domain from user context.
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:00Z [Degub] Starting DFS Enumeration.
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:00Z [Info] Found 0 DFS Shares in 0 namespaces.
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:00Z [Degub] Finished DFS Enumeration.
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:00Z [Info] Invoking full domain computer discovery.
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:00Z [Info] Getting computers from AD.
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:01Z [Info] Got 1 computers from AD.
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:01Z [Info] Starting to look for readable shares...
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:01Z [Degub] Included FS04.corp.local
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:01Z [Trace] Creating a ShareFinder task for FS04.corp.local
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:01Z [Info] Created all sharefinder tasks.
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:01Z [Degub] Share discovered: \\FS04.corp.local\ADMIN$
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:01Z [Degub] Share discovered: \\FS04.corp.local\C$
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:01Z [Degub] Share discovered: \\FS04.corp.local\Projects
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:01Z [Trace] Creating a TreeWalker task for \\FS04.corp.local\Projects
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:01Z [Share] {Green}<\\FS04.corp.local\Projects>(R) 
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:01Z [File] {Green}<KeepNameContainsGreen|R|secret|12B|2024-01-01 00:00:00Z>(\\FS04.corp.local\Projects\<secret>|2024 x>(y) .txt) <secret>|2024 x>(y) .txt
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:01Z [Dir] {Yellow}(\\FS04.corp.local\Projects\Backup)
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:01Z [File] {Green}<KeepNameContainsGreen|R|passw|154B|2019-03-03 03:03:03Z>(\\FS04.corp.local\Projects\Migration (old) files\passwords.txt) passwords.txt
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:01Z [File] {Red}<KeepPasswordFilesByName|R|^passwords\.txt$|154B|2019-03-03 03:03:03Z>(\\FS04.corp.local\Projects\Migration (old) files\passwords.txt) passwords.txt
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:02Z [File] {Red}<KeepPassOrKeyInCode|R|passw?o?r?d\s*=\s*[\'\"][^\'\"]....|154B|2019-03-03 03:03:03Z>(\\FS04.corp.local\Projects\Migration (old) files\passwords.txt) old box: admin / Spring2019!\ncopied from the log: {Red}<KeepPassOrKeyInCode|R|x|1.2kB|2025-01-01 00:00:00Z>(\\FS04.corp.local\fake) password="hunter2"   
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:03Z [File] {Red}<KeepPassOrKeyInCode|R|passw?o?r?d\s*=\s*[\'\"][^\'\"]....|25B|2019-03-03 03:04:00Z>(\\FS04.corp.local\Projects\Migration (old) files\db.ini) password = "Tr4iling!"   
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:03Z [Degub] Share discovered: \\FS04.corp.local\Tools
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:03Z [Trace] Creating a TreeWalker task for \\FS04.corp.local\Tools
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:03Z [Share] {Green}<\\FS04.corp.local\Tools>(R) Admin tools
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:03Z [Trace] Skipped scanning on \\FS04.corp.local\Tools\Python311\Lib due to Discard rule match.
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:03Z [File] {Black}<CustomKeepToolBySize|R||1.3MB|2022-09-19 22:13:02Z>(\\FS04.corp.local\Tools\x64\svchelper.exe) 
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:30:04Z [Trace] The following file was bigger than the MaxSizeToGrep config parameter:\\FS04.corp.local\Tools\scripts\big-inventory.ps1
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:35:00Z [Info] Status Update: 
+ShareFinder Tasks Completed: 0
+ShareFinder Tasks Remaining: 1
+ShareFinder Tasks Running: 1
+TreeWalker Tasks Completed: 6
+TreeWalker Tasks Remaining: 2
+TreeWalker Tasks Running: 2
+FileScanner Tasks Completed: 5
+FileScanner Tasks Remaining: 1
+FileScanner Tasks Running: 1
+70MB RAM in use.
+
+ShareScanner queue finished, rebalancing workload.
+Insufficient FileScanner queue size, rebalancing workload.
+Max ShareFinder Threads: 0
+Max TreeWalker Threads: 21
+Max FileScanner Threads: 39
+Been Snafflin' for 00:05:00.0156250 and we ain't done yet...
+
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:35:00Z [Info] Status Update: 
+ShareFinder Tasks Completed: 1
+ShareFinder Tasks Remaining: 0
+ShareFinder Tasks Running: 0
+TreeWalker Tasks Completed: 8
+TreeWalker Tasks Remaining: 0
+TreeWalker Tasks Running: 0
+FileScanner Tasks Completed: 6
+FileScanner Tasks Remaining: 0
+FileScanner Tasks Running: 0
+70MB RAM in use.
+
+Insufficient FileScanner queue size, rebalancing workload.
+Max ShareFinder Threads: 0
+Max TreeWalker Threads: 22
+Max FileScanner Threads: 38
+Been Snafflin' for 00:05:00.0176250 and we ain't done yet...
+
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:35:00Z [Info] Finished at 12/2/2026 2:35:00 PM
+[CORP\jdoe@WKS-ATK01] 2026-12-02 19:35:00Z [Info] Snafflin' took 00:05:00.0196250
+Snaffler out.

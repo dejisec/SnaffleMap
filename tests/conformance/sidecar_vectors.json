@@ -1,0 +1,1781 @@
+{
+ "schema": "snafflemap-sidecar-vectors/1",
+ "description": "Conformance cases for the snafflemap-triage/2 sidecar (spec: snafflemap/triage.py module docstring and snafflemap/data/triage-sidecar.schema.json). Every valid doc must be accepted; every invalid doc rejected with exactly the listed problem paths, in order. timestamps give the epoch milliseconds a timestamp parses to, or null when it is not one. triage_merges and suppression_merges give merge(base, incoming).",
+ "valid": [
+  {
+   "name": "full document",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   }
+  },
+  {
+   "name": "empty triage and suppressions",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "r",
+    "exported_at": "2026-01-01T10:00:00+02:00",
+    "triage": {},
+    "suppressions": []
+   }
+  },
+  {
+   "name": "offsets, microseconds, no fraction",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "r",
+    "exported_at": "2026-01-01T10:00:00.123456-05:30",
+    "triage": {
+     "fedcba9876543210": {
+      "status": "false-positive",
+      "starred": false,
+      "notes": [
+       {
+        "text": "fp",
+        "at": "2026-01-01T10:00:00Z"
+       }
+      ],
+      "updated_at": "2024-02-29T23:59:59.9Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "detector",
+      "value": "kdbx",
+      "created_at": "2026-01-01T10:00:00Z"
+     }
+    ]
+   }
+  }
+ ],
+ "invalid": [
+  {
+   "name": "not an object",
+   "doc": [
+    1,
+    2
+   ],
+   "paths": [
+    "$"
+   ]
+  },
+  {
+   "name": "wrong schema",
+   "doc": {
+    "schema": "snafflemap-triage/1",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.schema"
+   ]
+  },
+  {
+   "name": "v1 report_name instead of report_id",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ],
+    "report_name": "x"
+   },
+   "paths": [
+    "$.report_name",
+    "$.report_id"
+   ]
+  },
+  {
+   "name": "empty report_id",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.report_id"
+   ]
+  },
+  {
+   "name": "missing exported_at",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.exported_at"
+   ]
+  },
+  {
+   "name": "exported_at without offset",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.exported_at"
+   ]
+  },
+  {
+   "name": "exported_at date only",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.exported_at"
+   ]
+  },
+  {
+   "name": "exported_at impossible day",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-02-30T00:00:00Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.exported_at"
+   ]
+  },
+  {
+   "name": "exported_at hour 24",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T24:00:00Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.exported_at"
+   ]
+  },
+  {
+   "name": "exported_at year 0",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "0000-01-01T00:00:00Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.exported_at"
+   ]
+  },
+  {
+   "name": "exported_at non-ASCII digits",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "٢٠٢٦-01-01T00:00:00Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.exported_at"
+   ]
+  },
+  {
+   "name": "exported_at 7 fraction digits",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T00:00:00.1234567Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.exported_at"
+   ]
+  },
+  {
+   "name": "exported_at number",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": 5,
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.exported_at"
+   ]
+  },
+  {
+   "name": "unknown root key",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ],
+    "extra": 1
+   },
+   "paths": [
+    "$.extra"
+   ]
+  },
+  {
+   "name": "triage is an array",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": [],
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.triage"
+   ]
+  },
+  {
+   "name": "triage key not a finding id",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     },
+     "not-a-finding-id": {
+      "status": "triaged",
+      "starred": false,
+      "notes": [],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.triage[\"not-a-finding-id\"]"
+   ]
+  },
+  {
+   "name": "upper-case finding id",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     },
+     "0123456789ABCDEF": {
+      "status": "triaged",
+      "starred": false,
+      "notes": [],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.triage[\"0123456789ABCDEF\"]"
+   ]
+  },
+  {
+   "name": "unknown status",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "pwned",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.triage[\"0123456789abcdef\"].status"
+   ]
+  },
+  {
+   "name": "starred not boolean",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": 1,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.triage[\"0123456789abcdef\"].starred"
+   ]
+  },
+  {
+   "name": "v1 star key",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z",
+      "star": true
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.triage[\"0123456789abcdef\"].star",
+    "$.triage[\"0123456789abcdef\"].starred"
+   ]
+  },
+  {
+   "name": "notes not an array",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": "oops",
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.triage[\"0123456789abcdef\"].notes"
+   ]
+  },
+  {
+   "name": "note text not a string",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": 7,
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.triage[\"0123456789abcdef\"].notes[0].text"
+   ]
+  },
+  {
+   "name": "note bad at",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "t1",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.triage[\"0123456789abcdef\"].notes[0].at"
+   ]
+  },
+  {
+   "name": "note empty by",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": ""
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.triage[\"0123456789abcdef\"].notes[0].by"
+   ]
+  },
+  {
+   "name": "note unknown key",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA",
+        "tags": []
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.triage[\"0123456789abcdef\"].notes[0].tags"
+   ]
+  },
+  {
+   "name": "updated_at missing",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ]
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.triage[\"0123456789abcdef\"].updated_at"
+   ]
+  },
+  {
+   "name": "entry not an object",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     },
+     "fedcba9876543210": "x"
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.triage[\"fedcba9876543210\"]"
+   ]
+  },
+  {
+   "name": "suppressions an object",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": {}
+   },
+   "paths": [
+    "$.suppressions"
+   ]
+  },
+  {
+   "name": "suppression unknown kind",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "host",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.suppressions[0].kind"
+   ]
+  },
+  {
+   "name": "suppression missing value",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.suppressions[0].value"
+   ]
+  },
+  {
+   "name": "suppression value not a string",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": 7,
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.suppressions[0].value"
+   ]
+  },
+  {
+   "name": "suppression empty value",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.suppressions[0].value"
+   ]
+  },
+  {
+   "name": "finding suppression with a non-id",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "abc",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.suppressions[1].value"
+   ]
+  },
+  {
+   "name": "suppression reason null",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": null,
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.suppressions[0].reason"
+   ]
+  },
+  {
+   "name": "suppression missing created_at",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "confirmed-loot",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "rule",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210"
+     }
+    ]
+   },
+   "paths": [
+    "$.suppressions[1].created_at"
+   ]
+  },
+  {
+   "name": "several problems are all reported",
+   "doc": {
+    "schema": "x",
+    "report_id": "acme-2026",
+    "exported_at": "2026-01-01T10:00:00.500Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "pwned",
+      "starred": true,
+      "notes": [
+       {
+        "text": "creds work",
+        "at": "2026-01-01T10:00:00.000Z",
+        "by": "AA"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00.000Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "host",
+      "value": "KeepNameContainsGreen",
+      "reason": "noise",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     },
+     {
+      "kind": "finding",
+      "value": "fedcba9876543210",
+      "created_at": "2026-01-01T10:00:00.000Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.schema",
+    "$.triage[\"0123456789abcdef\"].status",
+    "$.suppressions[0].kind"
+   ]
+  },
+  {
+   "name": "lone surrogates in strings",
+   "doc": {
+    "schema": "snafflemap-triage/2",
+    "report_id": "r\ud800",
+    "exported_at": "2026-01-01T10:00:00Z",
+    "triage": {
+     "0123456789abcdef": {
+      "status": "triaged",
+      "starred": false,
+      "notes": [
+       {
+        "text": "x\udc00y",
+        "at": "2026-01-01T10:00:00Z",
+        "by": "\udbff"
+       }
+      ],
+      "updated_at": "2026-01-01T10:00:00Z"
+     }
+    },
+    "suppressions": [
+     {
+      "kind": "path",
+      "value": "\\\\h\\s\\\udfff*",
+      "reason": "ok \ud83d\ude00 \ud800",
+      "created_at": "2026-01-01T10:00:00Z"
+     }
+    ]
+   },
+   "paths": [
+    "$.report_id",
+    "$.triage[\"0123456789abcdef\"].notes[0].text",
+    "$.triage[\"0123456789abcdef\"].notes[0].by",
+    "$.suppressions[0].value",
+    "$.suppressions[0].reason"
+   ],
+   "messages": [
+    "must be well-formed Unicode (contains a lone surrogate)",
+    "must be well-formed Unicode (contains a lone surrogate)",
+    "must be well-formed Unicode (contains a lone surrogate)",
+    "must be well-formed Unicode (contains a lone surrogate)",
+    "must be well-formed Unicode (contains a lone surrogate)"
+   ]
+  }
+ ],
+ "timestamps": [
+  {
+   "text": "2026-01-01T10:00:00.000Z",
+   "ms": 1767261600000
+  },
+  {
+   "text": "2026-01-01T10:00:00.5Z",
+   "ms": 1767261600500
+  },
+  {
+   "text": "2026-01-01T10:00:00.999999Z",
+   "ms": 1767261600999
+  },
+  {
+   "text": "2026-01-01T11:00:00+02:00",
+   "ms": 1767258000000
+  },
+  {
+   "text": "2026-01-01T04:30:00-05:30",
+   "ms": 1767261600000
+  },
+  {
+   "text": "1970-01-01T00:00:00Z",
+   "ms": 0
+  },
+  {
+   "text": "0001-01-01T00:00:00Z",
+   "ms": -62135596800000
+  },
+  {
+   "text": "0099-06-01T00:00:00Z",
+   "ms": -59029948800000
+  },
+  {
+   "text": "2024-02-29T00:00:00Z",
+   "ms": 1709164800000
+  },
+  {
+   "text": "2023-02-29T00:00:00Z",
+   "ms": null
+  },
+  {
+   "text": "1900-02-29T00:00:00Z",
+   "ms": null
+  },
+  {
+   "text": "2000-02-29T00:00:00Z",
+   "ms": 951782400000
+  },
+  {
+   "text": "2026-01-01T10:00:60Z",
+   "ms": null
+  },
+  {
+   "text": "2026-01-01T10:00:00+24:00",
+   "ms": null
+  },
+  {
+   "text": "2026-01-01T10:00:00+05:60",
+   "ms": null
+  },
+  {
+   "text": "2026-01-01 10:00:00Z",
+   "ms": null
+  },
+  {
+   "text": "2026-01-01T10:00:00z",
+   "ms": null
+  },
+  {
+   "text": "2026-01-01T10:00:00.Z",
+   "ms": null
+  },
+  {
+   "text": " 2026-01-01T10:00:00Z",
+   "ms": null
+  }
+ ],
+ "triage_merges": [
+  {
+   "name": "newer incoming wins, notes unioned in time order",
+   "base": {
+    "0123456789abcdef": {
+     "status": "triaged",
+     "starred": true,
+     "notes": [
+      {
+       "text": "b1",
+       "at": "2026-01-01T09:00:00Z",
+       "by": "AA"
+      }
+     ],
+     "updated_at": "2026-01-01T10:00:00Z"
+    }
+   },
+   "incoming": {
+    "0123456789abcdef": {
+     "status": "confirmed-loot",
+     "starred": false,
+     "notes": [
+      {
+       "text": "i1",
+       "at": "2026-01-01T08:00:00Z",
+       "by": "BB"
+      },
+      {
+       "text": "b1",
+       "at": "2026-01-01T09:00:00.000Z",
+       "by": "AA"
+      }
+     ],
+     "updated_at": "2026-01-01T10:00:00.500Z"
+    }
+   },
+   "expected": {
+    "0123456789abcdef": {
+     "status": "confirmed-loot",
+     "starred": false,
+     "notes": [
+      {
+       "text": "i1",
+       "at": "2026-01-01T08:00:00Z",
+       "by": "BB"
+      },
+      {
+       "text": "b1",
+       "at": "2026-01-01T09:00:00Z",
+       "by": "AA"
+      }
+     ],
+     "updated_at": "2026-01-01T10:00:00.500Z"
+    }
+   }
+  },
+  {
+   "name": "timestamps compared as instants, not strings",
+   "base": {
+    "0123456789abcdef": {
+     "status": "triaged",
+     "starred": false,
+     "notes": [],
+     "updated_at": "2026-01-01T09:30:00Z"
+    }
+   },
+   "incoming": {
+    "0123456789abcdef": {
+     "status": "confirmed-loot",
+     "starred": false,
+     "notes": [],
+     "updated_at": "2026-01-01T11:00:00+02:00"
+    }
+   },
+   "expected": {
+    "0123456789abcdef": {
+     "status": "triaged",
+     "starred": false,
+     "notes": [],
+     "updated_at": "2026-01-01T09:30:00Z"
+    }
+   }
+  },
+  {
+   "name": "tie at millisecond precision goes to incoming",
+   "base": {
+    "0123456789abcdef": {
+     "status": "triaged",
+     "starred": false,
+     "notes": [],
+     "updated_at": "2026-01-01T10:00:00.1231Z"
+    }
+   },
+   "incoming": {
+    "0123456789abcdef": {
+     "status": "reported",
+     "starred": true,
+     "notes": [],
+     "updated_at": "2026-01-01T10:00:00.123Z"
+    }
+   },
+   "expected": {
+    "0123456789abcdef": {
+     "status": "reported",
+     "starred": true,
+     "notes": [],
+     "updated_at": "2026-01-01T10:00:00.123Z"
+    }
+   }
+  },
+  {
+   "name": "ids in one side only are kept",
+   "base": {
+    "0123456789abcdef": {
+     "status": "triaged",
+     "starred": false,
+     "notes": [],
+     "updated_at": "2026-01-01T10:00:00.000Z"
+    }
+   },
+   "incoming": {
+    "fedcba9876543210": {
+     "status": "false-positive",
+     "starred": false,
+     "notes": [],
+     "updated_at": "2026-01-01T10:00:00.000Z"
+    }
+   },
+   "expected": {
+    "0123456789abcdef": {
+     "status": "triaged",
+     "starred": false,
+     "notes": [],
+     "updated_at": "2026-01-01T10:00:00.000Z"
+    },
+    "fedcba9876543210": {
+     "status": "false-positive",
+     "starred": false,
+     "notes": [],
+     "updated_at": "2026-01-01T10:00:00.000Z"
+    }
+   }
+  },
+  {
+   "name": "same note text by different operators is kept",
+   "base": {
+    "0123456789abcdef": {
+     "status": "triaged",
+     "starred": false,
+     "notes": [
+      {
+       "text": "x",
+       "at": "2026-01-01T10:00:00.000Z",
+       "by": "AA"
+      }
+     ],
+     "updated_at": "2026-01-01T10:00:00.000Z"
+    }
+   },
+   "incoming": {
+    "0123456789abcdef": {
+     "status": "triaged",
+     "starred": false,
+     "notes": [
+      {
+       "text": "x",
+       "at": "2026-01-01T10:00:00.000Z",
+       "by": "BB"
+      },
+      {
+       "text": "x",
+       "at": "2026-01-01T10:00:00.000Z"
+      }
+     ],
+     "updated_at": "2026-01-01T10:00:00.000Z"
+    }
+   },
+   "expected": {
+    "0123456789abcdef": {
+     "status": "triaged",
+     "starred": false,
+     "notes": [
+      {
+       "text": "x",
+       "at": "2026-01-01T10:00:00.000Z",
+       "by": "AA"
+      },
+      {
+       "text": "x",
+       "at": "2026-01-01T10:00:00.000Z",
+       "by": "BB"
+      },
+      {
+       "text": "x",
+       "at": "2026-01-01T10:00:00.000Z"
+      }
+     ],
+     "updated_at": "2026-01-01T10:00:00.000Z"
+    }
+   }
+  }
+ ],
+ "suppression_merges": [
+  {
+   "name": "duplicates keep the first, order kept",
+   "base": [
+    {
+     "kind": "rule",
+     "value": "KeepX",
+     "created_at": "2026-01-01T10:00:00.000Z"
+    },
+    {
+     "kind": "path",
+     "value": "\\\\h\\s\\*",
+     "created_at": "2026-01-01T10:00:00.000Z"
+    }
+   ],
+   "incoming": [
+    {
+     "kind": "rule",
+     "value": "keepx",
+     "reason": "dup",
+     "created_at": "2026-01-01T10:00:00.500Z"
+    },
+    {
+     "kind": "path",
+     "value": "//H/S/*",
+     "created_at": "2026-01-01T10:00:00.500Z"
+    },
+    {
+     "kind": "detector",
+     "value": "kdbx",
+     "created_at": "2026-01-01T10:00:00.500Z"
+    }
+   ],
+   "expected": [
+    {
+     "kind": "rule",
+     "value": "KeepX",
+     "created_at": "2026-01-01T10:00:00.000Z"
+    },
+    {
+     "kind": "path",
+     "value": "\\\\h\\s\\*",
+     "created_at": "2026-01-01T10:00:00.000Z"
+    },
+    {
+     "kind": "detector",
+     "value": "kdbx",
+     "created_at": "2026-01-01T10:00:00.500Z"
+    }
+   ]
+  }
+ ]
+}

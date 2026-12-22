@@ -1,0 +1,2269 @@
+{
+ "schema": "snafflemap-query-vectors/1",
+ "description": "Conformance cases for the SnaffleMap query language (grammar: snafflemap/query/ package docstring). Every implementation evaluates each case's query against all records with the record context below and must select exactly expected_ids (in record order), or reject the query when error is true (position: 0-based offset, in Unicode code points, the error is reported at; message, when present, is the exact message without the position suffix). canonical, when present, is the expected to_string() form.",
+ "record_shape": {
+  "id": "unique id of the record (stands in for finding_id)",
+  "type": "file | share | dir",
+  "severity": "Black | Red | Yellow | Green | Gray",
+  "path": "path Snaffler reported (path:, free text)",
+  "alt_path": "SCCM original path (#_as_#) or null; file only",
+  "logical_path": "alt_path when set, else path (path:, free text; also name:)",
+  "name": "final component of logical_path (name:)",
+  "host": "UNC host of the file server (server_path for a DFS finding); the scanner's host for a local path (host:)",
+  "share": "UNC share name, '' for a local path (share:)",
+  "dfs_namespace": "DFS namespace path Snaffler reached the finding through, or null (with dfs_target)",
+  "dfs_target": "\\\\\\\\server\\\\share the namespace resolved to, or null",
+  "server_path": "path on the file server (dfs_namespace prefix replaced by dfs_target) for a DFS-reached finding, else null (path:, free text)",
+  "scanner": "DOMAIN\\\\user@HOST or null (Python builds host from it)",
+  "rule": "rule name or null (rule:, free text): a file's rule, or the share rule a share rule hit came from (Python infers it from the share's level and name, the report embeds it)",
+  "pattern": "rule regex Snaffler reported or null (pattern:)",
+  "ext": "effective extension, lower-case with dot (ext:)",
+  "size": "bytes or null (size:)",
+  "modified": "ISO-8601 UTC or null (modified:)",
+  "found": "ISO-8601 UTC log time or null (found:)",
+  "context": "decoded context or null (ctx:, free text)",
+  "raw_context": "context as emitted (never searched)",
+  "comment": "share comment or null (free text only)",
+  "sources": "input files (source:)",
+  "score": "0-100 or null when not enriched (score:)",
+  "tier": "Critical | High | Medium | Low or null (tier:)",
+  "detectors": "detector ids that fired (detector:)",
+  "crackable": "bool or null when not enriched (crackable:)",
+  "triage": "snafflemap-triage/2 entry {status, starred, notes[{text, at}], updated_at} or null (status: new, star: false)",
+  "delta": "delta status or null (delta:)"
+ },
+ "records": [
+  {
+   "id": "f1",
+   "type": "file",
+   "severity": "Black",
+   "path": "\\\\DC01.corp.local\\IT\\Passwords\\vault.kdbx.bak",
+   "alt_path": null,
+   "logical_path": "\\\\DC01.corp.local\\IT\\Passwords\\vault.kdbx.bak",
+   "name": "vault.kdbx.bak",
+   "host": "DC01.corp.local",
+   "share": "IT",
+   "dfs_namespace": null,
+   "dfs_target": null,
+   "server_path": null,
+   "scanner": "CORP\\op@ATTACK01",
+   "rule": "KeepPassMgrsByExtension",
+   "pattern": "\\.kdbx$",
+   "ext": ".kdbx",
+   "size": 2048,
+   "modified": "2024-01-01T03:00:00Z",
+   "found": "2024-06-01T10:00:00Z",
+   "context": "",
+   "raw_context": "",
+   "comment": null,
+   "sources": [
+    "run1.tsv"
+   ],
+   "score": 85,
+   "tier": "Critical",
+   "detectors": [
+    "keepass"
+   ],
+   "crackable": true,
+   "triage": {
+    "status": "confirmed-loot",
+    "starred": true,
+    "notes": [
+     {
+      "text": "Cracked with rockyou",
+      "at": "2024-06-02T08:00:00Z"
+     }
+    ],
+    "updated_at": "2024-06-02T08:00:00Z"
+   },
+   "delta": "new"
+  },
+  {
+   "id": "f2",
+   "type": "file",
+   "severity": "Red",
+   "path": "\\\\FS01\\Scripts$\\deploy\\CL_Utility.ps1",
+   "alt_path": null,
+   "logical_path": "\\\\FS01\\Scripts$\\deploy\\CL_Utility.ps1",
+   "name": "CL_Utility.ps1",
+   "host": "FS01",
+   "share": "Scripts$",
+   "dfs_namespace": null,
+   "dfs_target": null,
+   "server_path": null,
+   "scanner": null,
+   "rule": "KeepPsCredentials",
+   "pattern": "[\\s]+-passw?o?r?d?",
+   "ext": ".ps1",
+   "size": 5000,
+   "modified": "2024-03-15T12:00:00Z",
+   "found": "2024-06-01T10:05:00Z",
+   "context": "T MODIFY\n$BackupPass = 'G0ldenEr4!City'",
+   "raw_context": "T\\ MODIFY\\n\\$BackupPass\\ =\\ 'G0ldenEr4!City'",
+   "comment": null,
+   "sources": [
+    "run1.tsv",
+    "run2.tsv"
+   ],
+   "score": 60,
+   "tier": "High",
+   "detectors": [
+    "ps-credential"
+   ],
+   "crackable": false,
+   "triage": null,
+   "delta": "persisted"
+  },
+  {
+   "id": "f3",
+   "type": "file",
+   "severity": "Yellow",
+   "path": "\\\\SCCM01\\SCCMContentLib$\\FileLib\\AB12\\AB12CDEF",
+   "alt_path": "\\\\SCCM01\\SCCMContentLib$\\DataLib\\PKG001\\unattend.xml",
+   "logical_path": "\\\\SCCM01\\SCCMContentLib$\\DataLib\\PKG001\\unattend.xml",
+   "name": "unattend.xml",
+   "host": "SCCM01",
+   "share": "SCCMContentLib$",
+   "dfs_namespace": null,
+   "dfs_target": null,
+   "server_path": null,
+   "scanner": null,
+   "rule": "KeepUnattendXml",
+   "pattern": "unattend\\.xml",
+   "ext": ".xml",
+   "size": 1048576,
+   "modified": "2023-12-31T23:30:00Z",
+   "found": null,
+   "context": "<Value>UABhAHMAcwA=</Value>",
+   "raw_context": "<Value>UABhAHMAcwA=</Value>",
+   "comment": null,
+   "sources": [
+    "run2.tsv"
+   ],
+   "score": 40,
+   "tier": "Medium",
+   "detectors": [
+    "unattend",
+    "generic-password"
+   ],
+   "crackable": false,
+   "triage": {
+    "status": "false-positive",
+    "starred": false,
+    "notes": [],
+    "updated_at": "2024-06-02T08:00:00Z"
+   },
+   "delta": "escalated"
+  },
+  {
+   "id": "f4",
+   "type": "file",
+   "severity": "Green",
+   "path": "\\\\fs01\\Users\\bob\\Notes.TXT",
+   "alt_path": null,
+   "logical_path": "\\\\fs01\\Users\\bob\\Notes.TXT",
+   "name": "Notes.TXT",
+   "host": "fs01",
+   "share": "Users",
+   "dfs_namespace": null,
+   "dfs_target": null,
+   "server_path": null,
+   "scanner": null,
+   "rule": "KeepNameContainsGreen",
+   "pattern": "passw",
+   "ext": ".txt",
+   "size": 0,
+   "modified": "2025-02-01T00:00:00Z",
+   "found": null,
+   "context": null,
+   "raw_context": "",
+   "comment": null,
+   "sources": [
+    "run2.tsv"
+   ],
+   "score": null,
+   "tier": null,
+   "detectors": [],
+   "crackable": null,
+   "triage": null,
+   "delta": null
+  },
+  {
+   "id": "f5",
+   "type": "file",
+   "severity": "Gray",
+   "path": "C:\\inetpub\\wwwroot\\web.config",
+   "alt_path": null,
+   "logical_path": "C:\\inetpub\\wwwroot\\web.config",
+   "name": "web.config",
+   "host": "WEB01",
+   "share": "",
+   "dfs_namespace": null,
+   "dfs_target": null,
+   "server_path": null,
+   "scanner": "CORP\\svc@WEB01",
+   "rule": "KeepWebConfig",
+   "pattern": "connectionString",
+   "ext": ".config",
+   "size": 10240,
+   "modified": "2024-06-15T00:00:00Z",
+   "found": "2024-06-01T10:10:00Z",
+   "context": "connectionString=\"Server=db;Password=x\"",
+   "raw_context": "connectionString=\"Server=db;Password=x\"",
+   "comment": null,
+   "sources": [
+    "web01.log"
+   ],
+   "score": 30,
+   "tier": "Medium",
+   "detectors": [
+    "web-config"
+   ],
+   "crackable": false,
+   "triage": {
+    "status": "triaged",
+    "starred": false,
+    "notes": [],
+    "updated_at": "2024-06-02T08:00:00Z"
+   },
+   "delta": "changed"
+  },
+  {
+   "id": "f6",
+   "type": "file",
+   "severity": "Yellow",
+   "path": "\\\\FS02\\Données\\Équipe\\Ärger_Straße.docx",
+   "alt_path": null,
+   "logical_path": "\\\\FS02\\Données\\Équipe\\Ärger_Straße.docx",
+   "name": "Ärger_Straße.docx",
+   "host": "FS02",
+   "share": "Données",
+   "dfs_namespace": null,
+   "dfs_target": null,
+   "server_path": null,
+   "scanner": null,
+   "rule": "KeepOfficeDocs",
+   "pattern": "passwort",
+   "ext": ".docx",
+   "size": 1536,
+   "modified": "2024-05-05T05:05:05.250Z",
+   "found": null,
+   "context": "Passwort: Straße1",
+   "raw_context": "Passwort:\\ Straße1",
+   "comment": null,
+   "sources": [
+    "run3.tsv"
+   ],
+   "score": null,
+   "tier": null,
+   "detectors": [],
+   "crackable": null,
+   "triage": {
+    "status": "reported",
+    "starred": false,
+    "notes": [
+     {
+      "text": "First look",
+      "at": "2024-06-02T08:00:00Z"
+     },
+     {
+      "text": "Rotated by owner",
+      "at": "2024-06-03T08:00:00Z"
+     }
+    ],
+    "updated_at": "2024-06-03T08:00:00Z"
+   },
+   "delta": null
+  },
+  {
+   "id": "f7",
+   "type": "file",
+   "severity": "Red",
+   "path": "\\\\corp.local\\dfs\\Finance\\Payroll\\svc_backup.txt",
+   "alt_path": null,
+   "logical_path": "\\\\corp.local\\dfs\\Finance\\Payroll\\svc_backup.txt",
+   "name": "svc_backup.txt",
+   "host": "FS03",
+   "share": "Finance$",
+   "dfs_namespace": "\\\\corp.local\\dfs\\Finance",
+   "dfs_target": "\\\\FS03\\Finance$",
+   "server_path": "\\\\FS03\\Finance$\\Payroll\\svc_backup.txt",
+   "scanner": null,
+   "rule": "KeepNameContainsRed",
+   "pattern": "svc_",
+   "ext": ".txt",
+   "size": 300,
+   "modified": "2024-04-01T00:00:00Z",
+   "found": "2024-06-01T10:20:00Z",
+   "context": "",
+   "raw_context": "",
+   "comment": null,
+   "sources": [
+    "run3.tsv"
+   ],
+   "score": 35,
+   "tier": "Medium",
+   "detectors": [
+    "service-account"
+   ],
+   "crackable": false,
+   "triage": null,
+   "delta": "new"
+  },
+  {
+   "id": "s1",
+   "type": "share",
+   "severity": "Black",
+   "path": "\\\\DC01.corp.local\\ADMIN$",
+   "alt_path": null,
+   "logical_path": "\\\\DC01.corp.local\\ADMIN$",
+   "name": "ADMIN$",
+   "host": "DC01.corp.local",
+   "share": "ADMIN$",
+   "dfs_namespace": null,
+   "dfs_target": null,
+   "server_path": null,
+   "scanner": null,
+   "rule": "KeepDollarShares",
+   "pattern": null,
+   "ext": null,
+   "size": null,
+   "modified": null,
+   "found": "2024-06-01T09:00:00Z",
+   "context": null,
+   "raw_context": null,
+   "comment": "Remote Admin",
+   "sources": [
+    "run1.tsv"
+   ],
+   "score": 50,
+   "tier": "High",
+   "detectors": [
+    "admin-share"
+   ],
+   "crackable": false,
+   "triage": {
+    "status": "triaged",
+    "starred": true,
+    "notes": [],
+    "updated_at": "2024-06-02T08:00:00Z"
+   },
+   "delta": "new"
+  },
+  {
+   "id": "s2",
+   "type": "share",
+   "severity": "Green",
+   "path": "\\\\FS01\\Scripts$",
+   "alt_path": null,
+   "logical_path": "\\\\FS01\\Scripts$",
+   "name": "Scripts$",
+   "host": "FS01",
+   "share": "Scripts$",
+   "dfs_namespace": null,
+   "dfs_target": null,
+   "server_path": null,
+   "scanner": null,
+   "rule": null,
+   "pattern": null,
+   "ext": null,
+   "size": null,
+   "modified": null,
+   "found": "2024-06-01T09:01:00Z",
+   "context": null,
+   "raw_context": null,
+   "comment": "Deployment scripts",
+   "sources": [
+    "run1.tsv"
+   ],
+   "score": 4,
+   "tier": "Low",
+   "detectors": [],
+   "crackable": false,
+   "triage": null,
+   "delta": "persisted"
+  },
+  {
+   "id": "d1",
+   "type": "dir",
+   "severity": "Red",
+   "path": "\\\\FS01\\Backups\\kdbx_old",
+   "alt_path": null,
+   "logical_path": "\\\\FS01\\Backups\\kdbx_old",
+   "name": "kdbx_old",
+   "host": "FS01",
+   "share": "Backups",
+   "dfs_namespace": null,
+   "dfs_target": null,
+   "server_path": null,
+   "scanner": null,
+   "rule": null,
+   "pattern": null,
+   "ext": null,
+   "size": null,
+   "modified": null,
+   "found": "2024-06-01T09:30:00Z",
+   "context": null,
+   "raw_context": null,
+   "comment": null,
+   "sources": [
+    "run2.tsv"
+   ],
+   "score": 20,
+   "tier": "Low",
+   "detectors": [],
+   "crackable": false,
+   "triage": null,
+   "delta": "unverified"
+  }
+ ],
+ "cases": [
+  {
+   "query": "",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "f7",
+    "s1",
+    "s2",
+    "d1"
+   ],
+   "canonical": ""
+  },
+  {
+   "query": "   ",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "f7",
+    "s1",
+    "s2",
+    "d1"
+   ],
+   "canonical": ""
+  },
+  {
+   "query": "kdbx",
+   "expected_ids": [
+    "f1",
+    "d1"
+   ]
+  },
+  {
+   "query": "KDBX",
+   "expected_ids": [
+    "f1",
+    "d1"
+   ]
+  },
+  {
+   "query": "*.kdbx",
+   "expected_ids": []
+  },
+  {
+   "query": "*.kdbx.bak",
+   "expected_ids": [
+    "f1"
+   ]
+  },
+  {
+   "query": "*.kdbx*",
+   "expected_ids": [
+    "f1"
+   ]
+  },
+  {
+   "query": "passw",
+   "expected_ids": [
+    "f1",
+    "f5",
+    "f6"
+   ]
+  },
+  {
+   "query": "\"BackupPass = \"",
+   "expected_ids": [
+    "f2"
+   ]
+  },
+  {
+   "query": "\\$BackupPass",
+   "expected_ids": []
+  },
+  {
+   "query": "unattend",
+   "expected_ids": [
+    "f3"
+   ]
+  },
+  {
+   "query": "AB12CDEF",
+   "expected_ids": [
+    "f3"
+   ]
+  },
+  {
+   "query": "\"Remote Admin\"",
+   "expected_ids": [
+    "s1"
+   ]
+  },
+  {
+   "query": "deploy",
+   "expected_ids": [
+    "f2",
+    "s2"
+   ]
+  },
+  {
+   "query": "-kdbx",
+   "expected_ids": [
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "f7",
+    "s1",
+    "s2"
+   ]
+  },
+  {
+   "query": "kdbx|unattend",
+   "expected_ids": [
+    "f1",
+    "f3",
+    "d1"
+   ]
+  },
+  {
+   "query": "C:\\inetpub",
+   "expected_ids": [
+    "f5"
+   ]
+  },
+  {
+   "query": "fs01 scripts",
+   "expected_ids": [
+    "f2",
+    "s2"
+   ]
+  },
+  {
+   "query": "\"vault.kdbx\"|\"Remote Admin\"",
+   "expected_ids": [
+    "f1",
+    "s1"
+   ],
+   "canonical": "vault.kdbx|\"Remote Admin\""
+  },
+  {
+   "query": "-\"remote admin\"",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "f7",
+    "s2",
+    "d1"
+   ],
+   "canonical": "-\"remote admin\""
+  },
+  {
+   "query": "\"http://x\"",
+   "expected_ids": [],
+   "canonical": "\"http://x\""
+  },
+  {
+   "query": "G0ldenEr4!City",
+   "expected_ids": [
+    "f2"
+   ]
+  },
+  {
+   "query": "?0ldener4!city",
+   "expected_ids": []
+  },
+  {
+   "query": "*?0ldener4!city*",
+   "expected_ids": [
+    "f2"
+   ]
+  },
+  {
+   "query": "sev:black",
+   "expected_ids": [
+    "f1",
+    "s1"
+   ]
+  },
+  {
+   "query": "severity:RED",
+   "expected_ids": [
+    "f2",
+    "f7",
+    "d1"
+   ],
+   "canonical": "sev:red"
+  },
+  {
+   "query": "sev:>=red",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f7",
+    "s1",
+    "d1"
+   ]
+  },
+  {
+   "query": "sev:<yellow",
+   "expected_ids": [
+    "f4",
+    "f5",
+    "s2"
+   ]
+  },
+  {
+   "query": "sev:<=yellow",
+   "expected_ids": [
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "s2"
+   ]
+  },
+  {
+   "query": "sev:>gray",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f3",
+    "f4",
+    "f6",
+    "f7",
+    "s1",
+    "s2",
+    "d1"
+   ]
+  },
+  {
+   "query": "sev:=Yellow",
+   "expected_ids": [
+    "f3",
+    "f6"
+   ],
+   "canonical": "sev:=yellow"
+  },
+  {
+   "query": "-sev:green|gray",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f3",
+    "f6",
+    "f7",
+    "s1",
+    "d1"
+   ]
+  },
+  {
+   "query": "sev:>=red|gray",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f5",
+    "f7",
+    "s1",
+    "d1"
+   ]
+  },
+  {
+   "query": "sev:re",
+   "error": true,
+   "position": 4,
+   "message": "invalid value 're' for 'sev': expected one of black, red, yellow, green, gray"
+  },
+  {
+   "query": "sev:r*",
+   "error": true,
+   "position": 4,
+   "message": "invalid value 'r*' for 'sev': wildcards are not allowed here"
+  },
+  {
+   "query": "sev:",
+   "error": true,
+   "position": 4,
+   "message": "empty value for 'sev'"
+  },
+  {
+   "query": "type:share",
+   "expected_ids": [
+    "s1",
+    "s2"
+   ]
+  },
+  {
+   "query": "type:DIR",
+   "expected_ids": [
+    "d1"
+   ],
+   "canonical": "type:dir"
+  },
+  {
+   "query": "-type:file",
+   "expected_ids": [
+    "s1",
+    "s2",
+    "d1"
+   ]
+  },
+  {
+   "query": "type:share|dir",
+   "expected_ids": [
+    "s1",
+    "s2",
+    "d1"
+   ]
+  },
+  {
+   "query": "type:fil",
+   "error": true,
+   "position": 5,
+   "message": "invalid value 'fil' for 'type': expected one of file, share, dir"
+  },
+  {
+   "query": "type:>file",
+   "error": true,
+   "position": 5,
+   "message": "invalid value 'file' for 'type': '>' only applies to ordered fields"
+  },
+  {
+   "query": "host:dc01",
+   "expected_ids": [
+    "f1",
+    "s1"
+   ]
+  },
+  {
+   "query": "host:DC01*",
+   "expected_ids": [
+    "f1",
+    "s1"
+   ]
+  },
+  {
+   "query": "host:=dc01",
+   "expected_ids": []
+  },
+  {
+   "query": "host:=dc01.CORP.local",
+   "expected_ids": [
+    "f1",
+    "s1"
+   ]
+  },
+  {
+   "query": "host:web01",
+   "expected_ids": [
+    "f5"
+   ]
+  },
+  {
+   "query": "host:fs01",
+   "expected_ids": [
+    "f2",
+    "f4",
+    "s2",
+    "d1"
+   ]
+  },
+  {
+   "query": "host:fs0?",
+   "expected_ids": [
+    "f2",
+    "f4",
+    "f6",
+    "f7",
+    "s2",
+    "d1"
+   ]
+  },
+  {
+   "query": "host:*.local",
+   "expected_ids": [
+    "f1",
+    "s1"
+   ]
+  },
+  {
+   "query": "share:scripts$",
+   "expected_ids": [
+    "f2",
+    "s2"
+   ]
+  },
+  {
+   "query": "share:admin$",
+   "expected_ids": [
+    "s1"
+   ]
+  },
+  {
+   "query": "share:backups",
+   "expected_ids": [
+    "d1"
+   ]
+  },
+  {
+   "query": "share:=it",
+   "expected_ids": [
+    "f1"
+   ]
+  },
+  {
+   "query": "share:*",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f3",
+    "f4",
+    "f6",
+    "f7",
+    "s1",
+    "s2",
+    "d1"
+   ]
+  },
+  {
+   "query": "-share:*",
+   "expected_ids": [
+    "f5"
+   ]
+  },
+  {
+   "query": "path:datalib",
+   "expected_ids": [
+    "f3"
+   ]
+  },
+  {
+   "query": "path:filelib",
+   "expected_ids": [
+    "f3"
+   ]
+  },
+  {
+   "query": "path:*\\unattend.xml",
+   "expected_ids": [
+    "f3"
+   ]
+  },
+  {
+   "query": "path:\\\\fs01\\users",
+   "expected_ids": [
+    "f4"
+   ]
+  },
+  {
+   "query": "path:*.bak",
+   "expected_ids": [
+    "f1"
+   ]
+  },
+  {
+   "query": "path:\"Program Files\"|*\\Users\\*",
+   "expected_ids": [
+    "f4"
+   ]
+  },
+  {
+   "query": "PATH:datalib",
+   "expected_ids": [
+    "f3"
+   ],
+   "canonical": "path:datalib"
+  },
+  {
+   "query": "name:notes.txt",
+   "expected_ids": [
+    "f4"
+   ]
+  },
+  {
+   "query": "name:unattend.xml",
+   "expected_ids": [
+    "f3"
+   ]
+  },
+  {
+   "query": "name:AB12CDEF",
+   "expected_ids": []
+  },
+  {
+   "query": "name:admin",
+   "expected_ids": []
+  },
+  {
+   "query": "-name:notes*",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f3",
+    "f5",
+    "f6",
+    "f7"
+   ]
+  },
+  {
+   "query": "path:>x",
+   "error": true,
+   "position": 5,
+   "message": "invalid value 'x' for 'path': '>' only applies to ordered fields"
+  },
+  {
+   "query": "path:",
+   "error": true,
+   "position": 5,
+   "message": "empty value for 'path'"
+  },
+  {
+   "query": "rule:keeppass",
+   "expected_ids": [
+    "f1"
+   ]
+  },
+  {
+   "query": "rule:Keep*",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "f7",
+    "s1"
+   ]
+  },
+  {
+   "query": "-rule:keepps*",
+   "expected_ids": [
+    "f1",
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "f7",
+    "s1"
+   ]
+  },
+  {
+   "query": "rule:keepdollarshares",
+   "expected_ids": [
+    "s1"
+   ]
+  },
+  {
+   "query": "-rule:*",
+   "expected_ids": []
+  },
+  {
+   "query": "keepdollar",
+   "expected_ids": [
+    "s1"
+   ]
+  },
+  {
+   "query": "pattern:passw",
+   "expected_ids": [
+    "f2",
+    "f4",
+    "f6"
+   ]
+  },
+  {
+   "query": "pattern:[\\s]+",
+   "expected_ids": [
+    "f2"
+   ]
+  },
+  {
+   "query": "pattern:=[\\s]+-passw?o?r?d?",
+   "expected_ids": [
+    "f2"
+   ]
+  },
+  {
+   "query": "ctx:\"BackupPass = '\"",
+   "expected_ids": [
+    "f2"
+   ]
+  },
+  {
+   "query": "ctx:goldener",
+   "expected_ids": []
+  },
+  {
+   "query": "ctx:g0ldener4",
+   "expected_ids": [
+    "f2"
+   ]
+  },
+  {
+   "query": "context:uabh",
+   "expected_ids": [
+    "f3"
+   ],
+   "canonical": "ctx:uabh"
+  },
+  {
+   "query": "ctx:*",
+   "expected_ids": [
+    "f2",
+    "f3",
+    "f5",
+    "f6"
+   ]
+  },
+  {
+   "query": "-ctx:*",
+   "expected_ids": [
+    "f1",
+    "f4",
+    "f7"
+   ]
+  },
+  {
+   "query": "ctx:*password*",
+   "expected_ids": [
+    "f5"
+   ]
+  },
+  {
+   "query": "ctx:\\$BackupPass",
+   "expected_ids": []
+  },
+  {
+   "query": "ctx:\"Server=db;Password=x\"",
+   "expected_ids": [
+    "f5"
+   ]
+  },
+  {
+   "query": "alt:*",
+   "expected_ids": [
+    "f3"
+   ]
+  },
+  {
+   "query": "-alt:*",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f4",
+    "f5",
+    "f6",
+    "f7"
+   ]
+  },
+  {
+   "query": "alt:pkg001",
+   "expected_ids": [
+    "f3"
+   ]
+  },
+  {
+   "query": "ext:kdbx",
+   "expected_ids": [
+    "f1"
+   ]
+  },
+  {
+   "query": "ext:.KDBX",
+   "expected_ids": [
+    "f1"
+   ]
+  },
+  {
+   "query": "ext:.bak",
+   "expected_ids": []
+  },
+  {
+   "query": "ext:db",
+   "expected_ids": []
+  },
+  {
+   "query": "ext:txt",
+   "expected_ids": [
+    "f4",
+    "f7"
+   ]
+  },
+  {
+   "query": "ext:.xml",
+   "expected_ids": [
+    "f3"
+   ]
+  },
+  {
+   "query": "ext:.ps*",
+   "expected_ids": [
+    "f2"
+   ]
+  },
+  {
+   "query": "ext:ps1|config",
+   "expected_ids": [
+    "f2",
+    "f5"
+   ]
+  },
+  {
+   "query": "-ext:kdbx",
+   "expected_ids": [
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "f7"
+   ]
+  },
+  {
+   "query": "ext:*",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "f7"
+   ]
+  },
+  {
+   "query": "ext:.",
+   "error": true,
+   "position": 4,
+   "message": "invalid value '.' for 'ext': an extension is needed"
+  },
+  {
+   "query": "size:2048",
+   "expected_ids": [
+    "f1"
+   ]
+  },
+  {
+   "query": "size:2kb",
+   "expected_ids": [
+    "f1"
+   ]
+  },
+  {
+   "query": "size:>4kb",
+   "expected_ids": [
+    "f2",
+    "f3",
+    "f5"
+   ]
+  },
+  {
+   "query": "size:>=1mb",
+   "expected_ids": [
+    "f3"
+   ]
+  },
+  {
+   "query": "size:1MB",
+   "expected_ids": [
+    "f3"
+   ]
+  },
+  {
+   "query": "size:<1k",
+   "expected_ids": [
+    "f4",
+    "f7"
+   ]
+  },
+  {
+   "query": "size:<=10kb",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f4",
+    "f5",
+    "f6",
+    "f7"
+   ]
+  },
+  {
+   "query": "size:>1.5kb",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f3",
+    "f5"
+   ]
+  },
+  {
+   "query": "size:>0",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f3",
+    "f5",
+    "f6",
+    "f7"
+   ]
+  },
+  {
+   "query": "size:>1m",
+   "expected_ids": []
+  },
+  {
+   "query": "size:>=1KiB",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f3",
+    "f5",
+    "f6"
+   ]
+  },
+  {
+   "query": "size:<0.001tb",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "f7"
+   ]
+  },
+  {
+   "query": "-size:0",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f3",
+    "f5",
+    "f6",
+    "f7"
+   ]
+  },
+  {
+   "query": "size:-5",
+   "error": true,
+   "position": 5,
+   "message": "invalid value '-5' for 'size': expected a size such as 500, 4kb or 1.5mb (units b, kb, mb, gb, tb)"
+  },
+  {
+   "query": "size:1x",
+   "error": true,
+   "position": 5,
+   "message": "invalid value '1x' for 'size': expected a size such as 500, 4kb or 1.5mb (units b, kb, mb, gb, tb)"
+  },
+  {
+   "query": "size:>",
+   "error": true,
+   "position": 5,
+   "message": "empty value for 'size'"
+  },
+  {
+   "query": "size:\"1 mb\"",
+   "error": true,
+   "position": 5,
+   "message": "invalid value '1 mb' for 'size': expected a size such as 500, 4kb or 1.5mb (units b, kb, mb, gb, tb)"
+  },
+  {
+   "query": "size:1kb*",
+   "error": true,
+   "position": 5,
+   "message": "invalid value '1kb*' for 'size': wildcards are not allowed here"
+  },
+  {
+   "query": "size:>=1mb|",
+   "error": true,
+   "position": 11,
+   "message": "empty alternative for 'size'"
+  },
+  {
+   "query": "modified:2024-01-01",
+   "expected_ids": [
+    "f1"
+   ]
+  },
+  {
+   "query": "modified:<2024-01-01",
+   "expected_ids": [
+    "f3"
+   ]
+  },
+  {
+   "query": "modified:<=2024-01-01",
+   "expected_ids": [
+    "f1",
+    "f3"
+   ]
+  },
+  {
+   "query": "modified:>2024-01-01",
+   "expected_ids": [
+    "f2",
+    "f4",
+    "f5",
+    "f6",
+    "f7"
+   ]
+  },
+  {
+   "query": "modified:>=2024-01-01T06:00+05:00",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f4",
+    "f5",
+    "f6",
+    "f7"
+   ]
+  },
+  {
+   "query": "modified:<2024-01-01T06:00:00+05:00",
+   "expected_ids": [
+    "f3"
+   ]
+  },
+  {
+   "query": "modified:<2024-01-01T04:00:00+01:00",
+   "expected_ids": [
+    "f3"
+   ]
+  },
+  {
+   "query": "modified:<=2024-01-01T04:00:00+01:00",
+   "expected_ids": [
+    "f1",
+    "f3"
+   ]
+  },
+  {
+   "query": "modified:2023-12-31T23:30Z",
+   "expected_ids": [
+    "f3"
+   ]
+  },
+  {
+   "query": "modified:2023-12-31T18:30-0500",
+   "expected_ids": [
+    "f3"
+   ]
+  },
+  {
+   "query": "modified:\"2024-01-01 03:00\"",
+   "expected_ids": [
+    "f1"
+   ]
+  },
+  {
+   "query": "modified:2024-01-01T03:00:00.0",
+   "expected_ids": [
+    "f1"
+   ]
+  },
+  {
+   "query": "modified:>2024-01-01T03:00",
+   "expected_ids": [
+    "f2",
+    "f4",
+    "f5",
+    "f6",
+    "f7"
+   ]
+  },
+  {
+   "query": "-modified:<2024-06-01",
+   "expected_ids": [
+    "f4",
+    "f5"
+   ]
+  },
+  {
+   "query": "found:2024-06-01",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f5",
+    "f7",
+    "s1",
+    "s2",
+    "d1"
+   ]
+  },
+  {
+   "query": "found:<2024-06-01T10:00Z",
+   "expected_ids": [
+    "s1",
+    "s2",
+    "d1"
+   ]
+  },
+  {
+   "query": "-found:<2025-01-01",
+   "expected_ids": [
+    "f3",
+    "f4",
+    "f6"
+   ]
+  },
+  {
+   "query": "modified:2024-13-01",
+   "error": true,
+   "position": 9,
+   "message": "invalid value '2024-13-01' for 'modified': not a valid date: month must be in 1..12"
+  },
+  {
+   "query": "modified:yesterday",
+   "error": true,
+   "position": 9,
+   "message": "invalid value 'yesterday' for 'modified': expected a date such as 2024-01-31 or 2024-01-31T08:00Z"
+  },
+  {
+   "query": "modified:2024-01-01+05:00",
+   "error": true,
+   "position": 9,
+   "message": "invalid value '2024-01-01+05:00' for 'modified': expected a date such as 2024-01-31 or 2024-01-31T08:00Z"
+  },
+  {
+   "query": "modified:2024-01-01T25:00",
+   "error": true,
+   "position": 9,
+   "message": "invalid value '2024-01-01T25:00' for 'modified': not a valid date: hour must be in 0..23"
+  },
+  {
+   "query": "found:*",
+   "error": true,
+   "position": 6,
+   "message": "invalid value '*' for 'found': wildcards are not allowed here"
+  },
+  {
+   "query": "source:run2",
+   "expected_ids": [
+    "f2",
+    "f3",
+    "f4",
+    "d1"
+   ]
+  },
+  {
+   "query": "source:web01.log",
+   "expected_ids": [
+    "f5"
+   ]
+  },
+  {
+   "query": "source:*.tsv",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f3",
+    "f4",
+    "f6",
+    "f7",
+    "s1",
+    "s2",
+    "d1"
+   ]
+  },
+  {
+   "query": "score:>=50",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "s1"
+   ]
+  },
+  {
+   "query": "score:<30",
+   "expected_ids": [
+    "s2",
+    "d1"
+   ]
+  },
+  {
+   "query": "score:40",
+   "expected_ids": [
+    "f3"
+   ]
+  },
+  {
+   "query": "-score:>=50",
+   "expected_ids": [
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "f7",
+    "s2",
+    "d1"
+   ]
+  },
+  {
+   "query": "tier:critical",
+   "expected_ids": [
+    "f1"
+   ]
+  },
+  {
+   "query": "tier:>=High",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "s1"
+   ],
+   "canonical": "tier:>=high"
+  },
+  {
+   "query": "tier:low",
+   "expected_ids": [
+    "s2",
+    "d1"
+   ]
+  },
+  {
+   "query": "tier:<medium",
+   "expected_ids": [
+    "s2",
+    "d1"
+   ]
+  },
+  {
+   "query": "detector:keepass",
+   "expected_ids": [
+    "f1"
+   ]
+  },
+  {
+   "query": "detector:password",
+   "expected_ids": [
+    "f3"
+   ]
+  },
+  {
+   "query": "detector:*",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f3",
+    "f5",
+    "f7",
+    "s1"
+   ]
+  },
+  {
+   "query": "-detector:*",
+   "expected_ids": [
+    "f4",
+    "f6",
+    "s2",
+    "d1"
+   ]
+  },
+  {
+   "query": "detector:=unattend",
+   "expected_ids": [
+    "f3"
+   ]
+  },
+  {
+   "query": "crackable:true",
+   "expected_ids": [
+    "f1"
+   ]
+  },
+  {
+   "query": "crackable:no",
+   "expected_ids": [
+    "f2",
+    "f3",
+    "f5",
+    "f7",
+    "s1",
+    "s2",
+    "d1"
+   ]
+  },
+  {
+   "query": "-crackable:YES",
+   "expected_ids": [
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "f7",
+    "s1",
+    "s2",
+    "d1"
+   ],
+   "canonical": "-crackable:yes"
+  },
+  {
+   "query": "score:abc",
+   "error": true,
+   "position": 6,
+   "message": "invalid value 'abc' for 'score': expected a whole number"
+  },
+  {
+   "query": "score:101",
+   "error": true,
+   "position": 6,
+   "message": "invalid value '101' for 'score': scores range from 0 to 100"
+  },
+  {
+   "query": "score:4.5",
+   "error": true,
+   "position": 6,
+   "message": "invalid value '4.5' for 'score': expected a whole number"
+  },
+  {
+   "query": "score:-1",
+   "error": true,
+   "position": 6,
+   "message": "invalid value '-1' for 'score': expected a whole number"
+  },
+  {
+   "query": "tier:urgent",
+   "error": true,
+   "position": 5,
+   "message": "invalid value 'urgent' for 'tier': expected one of low, medium, high, critical"
+  },
+  {
+   "query": "crackable:maybe",
+   "error": true,
+   "position": 10,
+   "message": "invalid value 'maybe' for 'crackable': expected true, false, yes, no, 1 or 0"
+  },
+  {
+   "query": "crackable:>true",
+   "error": true,
+   "position": 10,
+   "message": "invalid value 'true' for 'crackable': '>' only applies to ordered fields"
+  },
+  {
+   "query": "status:new",
+   "expected_ids": [
+    "f2",
+    "f4",
+    "f7",
+    "s2",
+    "d1"
+   ]
+  },
+  {
+   "query": "status:triaged",
+   "expected_ids": [
+    "f5",
+    "s1"
+   ]
+  },
+  {
+   "query": "status:false-positive",
+   "expected_ids": [
+    "f3"
+   ]
+  },
+  {
+   "query": "-status:false-positive",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f4",
+    "f5",
+    "f6",
+    "f7",
+    "s1",
+    "s2",
+    "d1"
+   ]
+  },
+  {
+   "query": "status:confirmed-loot|triaged",
+   "expected_ids": [
+    "f1",
+    "f5",
+    "s1"
+   ]
+  },
+  {
+   "query": "star:true",
+   "expected_ids": [
+    "f1",
+    "s1"
+   ]
+  },
+  {
+   "query": "star:false",
+   "expected_ids": [
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "f7",
+    "s2",
+    "d1"
+   ]
+  },
+  {
+   "query": "note:rockyou",
+   "expected_ids": [
+    "f1"
+   ]
+  },
+  {
+   "query": "-note:*",
+   "expected_ids": [
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "f7",
+    "s1",
+    "s2",
+    "d1"
+   ]
+  },
+  {
+   "query": "delta:new",
+   "expected_ids": [
+    "f1",
+    "f7",
+    "s1"
+   ]
+  },
+  {
+   "query": "delta:persisted|changed",
+   "expected_ids": [
+    "f2",
+    "f5",
+    "s2"
+   ]
+  },
+  {
+   "query": "delta:unverified",
+   "expected_ids": [
+    "d1"
+   ]
+  },
+  {
+   "query": "delta:resolved",
+   "expected_ids": []
+  },
+  {
+   "query": "-delta:new",
+   "expected_ids": [
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "s2",
+    "d1"
+   ]
+  },
+  {
+   "query": "status:done",
+   "error": true,
+   "position": 7,
+   "message": "invalid value 'done' for 'status': expected one of new, triaged, confirmed-loot, false-positive, reported"
+  },
+  {
+   "query": "delta:fixed",
+   "error": true,
+   "position": 6,
+   "message": "invalid value 'fixed' for 'delta': expected one of new, persisted, escalated, changed, resolved, unverified"
+  },
+  {
+   "query": "sev:>=red -type:share kdbx",
+   "expected_ids": [
+    "f1",
+    "d1"
+   ]
+  },
+  {
+   "query": "ext:kdbx sev:black",
+   "expected_ids": [
+    "f1"
+   ]
+  },
+  {
+   "query": "host:fs01 -ext:ps1",
+   "expected_ids": [
+    "f4"
+   ]
+  },
+  {
+   "query": "SEVERITY:>=Red  ext:KDBX\t-path:\"Program Files\"",
+   "expected_ids": [
+    "f1"
+   ],
+   "canonical": "sev:>=red ext:KDBX -path:\"Program Files\""
+  },
+  {
+   "query": "modified:>=2024-01-01T06:00+05:00",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f4",
+    "f5",
+    "f6",
+    "f7"
+   ],
+   "canonical": "modified:>=\"2024-01-01T06:00+05:00\""
+  },
+  {
+   "query": "pth:x",
+   "error": true,
+   "position": 0,
+   "message": "unknown field 'pth'; did you mean 'path'? (quote the term to search for text containing ':')"
+  },
+  {
+   "query": "-pth:x",
+   "error": true,
+   "position": 1,
+   "message": "unknown field 'pth'; did you mean 'path'? (quote the term to search for text containing ':')"
+  },
+  {
+   "query": "http://x",
+   "error": true,
+   "position": 0,
+   "message": "unknown field 'http' (quote the term to search for text containing ':')"
+  },
+  {
+   "query": "\"abc",
+   "error": true,
+   "position": 0,
+   "message": "unterminated quote"
+  },
+  {
+   "query": "path:\"abc",
+   "error": true,
+   "position": 5,
+   "message": "unterminated quote"
+  },
+  {
+   "query": "a||b",
+   "error": true,
+   "position": 2,
+   "message": "empty alternative"
+  },
+  {
+   "query": "a|",
+   "error": true,
+   "position": 2,
+   "message": "empty alternative"
+  },
+  {
+   "query": "\"\"",
+   "error": true,
+   "position": 0,
+   "message": "empty alternative"
+  },
+  {
+   "query": "-",
+   "error": true,
+   "position": 0,
+   "message": "'-' must be followed by a term"
+  },
+  {
+   "query": "- foo",
+   "error": true,
+   "position": 0,
+   "message": "'-' must be followed by a term"
+  },
+  {
+   "query": "\"a\"b",
+   "error": true,
+   "position": 3,
+   "message": "expected whitespace or '|' after a quote"
+  },
+  {
+   "query": "kdbx path:",
+   "error": true,
+   "position": 10,
+   "message": "empty value for 'path'"
+  },
+  {
+   "query": "KeepNameContainsGreen",
+   "expected_ids": [
+    "f4"
+   ]
+  },
+  {
+   "query": "ärger",
+   "expected_ids": [
+    "f6"
+   ]
+  },
+  {
+   "query": "ÄRGER",
+   "expected_ids": [
+    "f6"
+   ]
+  },
+  {
+   "query": "STRASSE1",
+   "expected_ids": []
+  },
+  {
+   "query": "straße1",
+   "expected_ids": [
+    "f6"
+   ]
+  },
+  {
+   "query": "share:DONNÉES",
+   "expected_ids": [
+    "f6"
+   ]
+  },
+  {
+   "query": "name:ärger_*.DOCX",
+   "expected_ids": [
+    "f6"
+   ]
+  },
+  {
+   "query": "path:*\\équipe\\*",
+   "expected_ids": [
+    "f6"
+   ]
+  },
+  {
+   "query": "ctx:\"Passwort: Straße\"",
+   "expected_ids": [
+    "f6"
+   ]
+  },
+  {
+   "query": "ctx:\"x|y\"|straße",
+   "expected_ids": [
+    "f6"
+   ],
+   "canonical": "ctx:\"x|y\"|straße"
+  },
+  {
+   "query": "path:\"Données\\Équipe\"",
+   "expected_ids": [
+    "f6"
+   ]
+  },
+  {
+   "query": "\"=foo\"",
+   "expected_ids": [],
+   "canonical": "\"=foo\""
+  },
+  {
+   "query": "-\"=foo\"",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "f7",
+    "s1",
+    "s2",
+    "d1"
+   ],
+   "canonical": "-\"=foo\""
+  },
+  {
+   "query": "path:a\"b",
+   "expected_ids": [],
+   "canonical": "path:a\"b"
+  },
+  {
+   "query": "\"-passw\"",
+   "expected_ids": [],
+   "canonical": "\"-passw\""
+  },
+  {
+   "query": "path:\"<x\"",
+   "expected_ids": [],
+   "canonical": "path:\"<x\""
+  },
+  {
+   "query": "ctx:\">\"",
+   "expected_ids": [
+    "f3"
+   ],
+   "canonical": "ctx:\">\""
+  },
+  {
+   "query": "\"a:b\"",
+   "expected_ids": [],
+   "canonical": "\"a:b\""
+  },
+  {
+   "query": "modified:2024-05-05t05:05z",
+   "expected_ids": [
+    "f6"
+   ],
+   "canonical": "modified:\"2024-05-05t05:05z\""
+  },
+  {
+   "query": "modified:2024-05-05T05:05:05.25",
+   "expected_ids": [
+    "f6"
+   ]
+  },
+  {
+   "query": "modified:2024-05-05T05:05:05.2",
+   "expected_ids": [
+    "f6"
+   ]
+  },
+  {
+   "query": "modified:<2024-05-05T05:05:05.25",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f3",
+    "f7"
+   ]
+  },
+  {
+   "query": "modified:>2024-05-05T05:05:05.2",
+   "expected_ids": [
+    "f4",
+    "f5"
+   ]
+  },
+  {
+   "query": "size:1.5kb",
+   "expected_ids": [
+    "f6"
+   ]
+  },
+  {
+   "query": "size:1.5",
+   "expected_ids": []
+  },
+  {
+   "query": "size:=1536",
+   "expected_ids": [
+    "f6"
+   ]
+  },
+  {
+   "query": "note:rotated",
+   "expected_ids": [
+    "f6"
+   ]
+  },
+  {
+   "query": "note:first",
+   "expected_ids": [
+    "f6"
+   ]
+  },
+  {
+   "query": "note:first|rockyou",
+   "expected_ids": [
+    "f1",
+    "f6"
+   ]
+  },
+  {
+   "query": "-star:true",
+   "expected_ids": [
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "f7",
+    "s2",
+    "d1"
+   ]
+  },
+  {
+   "query": "status:reported",
+   "expected_ids": [
+    "f6"
+   ]
+  },
+  {
+   "query": "-status:new",
+   "expected_ids": [
+    "f1",
+    "f3",
+    "f5",
+    "f6",
+    "s1"
+   ]
+  },
+  {
+   "query": "name:*a*a*a*a*a*a*b",
+   "expected_ids": []
+  },
+  {
+   "query": "path:*\\*\\*\\*\\*\\*.zip",
+   "expected_ids": []
+  },
+  {
+   "query": "modified:2024-02-30",
+   "error": true,
+   "position": 9,
+   "message": "invalid value '2024-02-30' for 'modified': not a valid date: day is out of range for month"
+  },
+  {
+   "query": "score:>=٥٠",
+   "error": true,
+   "position": 6,
+   "message": "invalid value '٥٠' for 'score': expected a whole number"
+  },
+  {
+   "query": "size:>١٠kb",
+   "error": true,
+   "position": 5,
+   "message": "invalid value '١٠kb' for 'size': expected a size such as 500, 4kb or 1.5mb (units b, kb, mb, gb, tb)"
+  },
+  {
+   "query": "modified:٢٠٢٤-01-01",
+   "error": true,
+   "position": 9,
+   "message": "invalid value '٢٠٢٤-01-01' for 'modified': expected a date such as 2024-01-31 or 2024-01-31T08:00Z"
+  },
+  {
+   "query": "modified:2024-01-01T10:00+05:99",
+   "error": true,
+   "position": 9,
+   "message": "invalid value '2024-01-01T10:00+05:99' for 'modified': offset +05:99 out of range"
+  },
+  {
+   "query": "modified:2024-01-01T10:00+24:00",
+   "error": true,
+   "position": 9,
+   "message": "invalid value '2024-01-01T10:00+24:00' for 'modified': offset +24:00 out of range"
+  },
+  {
+   "query": "modified:9999-12-31",
+   "error": true,
+   "position": 9,
+   "message": "invalid value '9999-12-31' for 'modified': date out of range (years 0001-9999 in UTC)"
+  },
+  {
+   "query": "found:0001-01-01T00:00+01:00",
+   "error": true,
+   "position": 6,
+   "message": "invalid value '0001-01-01T00:00+01:00' for 'found': date out of range (years 0001-9999 in UTC)"
+  },
+  {
+   "query": "modified:2024-05-05T05:05:05.1234",
+   "error": true,
+   "position": 9,
+   "message": "invalid value '2024-05-05T05:05:05.1234' for 'modified': expected a date such as 2024-01-31 or 2024-01-31T08:00Z"
+  },
+  {
+   "query": "modified:2024-01-01T10:60",
+   "error": true,
+   "position": 9,
+   "message": "invalid value '2024-01-01T10:60' for 'modified': not a valid date: minute must be in 0..59"
+  },
+  {
+   "query": "path:\\\\fs03\\finance$",
+   "expected_ids": [
+    "f7"
+   ],
+   "canonical": "path:\\\\fs03\\finance$"
+  },
+  {
+   "query": "path:\\\\corp.local\\dfs\\*",
+   "expected_ids": [
+    "f7"
+   ],
+   "canonical": "path:\\\\corp.local\\dfs\\*"
+  },
+  {
+   "query": "fs03\\finance$\\payroll",
+   "expected_ids": [
+    "f7"
+   ],
+   "canonical": "fs03\\finance$\\payroll"
+  },
+  {
+   "query": "host:=fs03",
+   "expected_ids": [
+    "f7"
+   ],
+   "canonical": "host:=fs03"
+  },
+  {
+   "query": "-path:\\\\FS03\\*",
+   "expected_ids": [
+    "f1",
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "s1",
+    "s2",
+    "d1"
+   ],
+   "canonical": "-path:\\\\FS03\\*"
+  },
+  {
+   "query": "share:=Finance$",
+   "expected_ids": [
+    "f7"
+   ],
+   "canonical": "share:=Finance$"
+  },
+  {
+   "query": "path:*\\Finance$\\Payroll\\*",
+   "expected_ids": [
+    "f7"
+   ],
+   "canonical": "path:*\\Finance$\\Payroll\\*"
+  },
+  {
+   "query": "path:\\\\corp.local\\dfs\\finance\\payroll\\svc_backup.txt|\\\\fs03\\finance$\\payroll\\svc_backup.txt",
+   "expected_ids": [
+    "f7"
+   ],
+   "canonical": "path:\\\\corp.local\\dfs\\finance\\payroll\\svc_backup.txt|\\\\fs03\\finance$\\payroll\\svc_backup.txt"
+  },
+  {
+   "query": "path:=\\\\fs03\\finance$\\payroll\\svc_backup.txt",
+   "expected_ids": [
+    "f7"
+   ],
+   "canonical": "path:=\\\\fs03\\finance$\\payroll\\svc_backup.txt"
+  },
+  {
+   "query": "name:svc_backup.txt -path:\\\\corp.local\\*",
+   "expected_ids": [],
+   "canonical": "name:svc_backup.txt -path:\\\\corp.local\\*"
+  }
+ ]
+}

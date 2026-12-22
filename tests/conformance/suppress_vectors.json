@@ -1,0 +1,681 @@
+{
+ "schema": "snafflemap-suppress-vectors/1",
+ "description": "Conformance cases for suppression matching (spec: snafflemap/suppress.py module docstring). For each case, match the subject against the suppressions in order; expected is the index of the first that matches, or null. For each duplicates pair, the two suppressions are duplicates exactly when duplicate is true.",
+ "subject_shape": {
+  "rule_name": "rule name of a file finding; null for shares and directories",
+  "path": "logical path: alt_path when set, else the reported path",
+  "finding_id": "the finding id",
+  "detector_ids": "ids of the detectors enrichment attached",
+  "server_path": "for a DFS-reached finding, its path on the file server; null or absent otherwise (path suppressions match it too)"
+ },
+ "cases": [
+  {
+   "name": "rule: exact name",
+   "suppressions": [
+    {
+     "kind": "rule",
+     "value": "KeepConfigRegexRed"
+    }
+   ],
+   "subject": {
+    "rule_name": "KeepConfigRegexRed",
+    "path": "\\\\FS01\\Data\\IT\\Web.Config",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": [
+     "web-config-creds"
+    ]
+   },
+   "expected": 0
+  },
+  {
+   "name": "rule: case-insensitive",
+   "suppressions": [
+    {
+     "kind": "rule",
+     "value": "keepconfigregexred"
+    }
+   ],
+   "subject": {
+    "rule_name": "KeepConfigRegexRed",
+    "path": "\\\\FS01\\Data\\IT\\Web.Config",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": [
+     "web-config-creds"
+    ]
+   },
+   "expected": 0
+  },
+  {
+   "name": "rule: no partial match",
+   "suppressions": [
+    {
+     "kind": "rule",
+     "value": "KeepConfig"
+    }
+   ],
+   "subject": {
+    "rule_name": "KeepConfigRegexRed",
+    "path": "\\\\FS01\\Data\\IT\\Web.Config",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": [
+     "web-config-creds"
+    ]
+   },
+   "expected": null
+  },
+  {
+   "name": "rule: never matches a share (no rule name)",
+   "suppressions": [
+    {
+     "kind": "rule",
+     "value": "KeepConfigRegexRed"
+    }
+   ],
+   "subject": {
+    "rule_name": null,
+    "path": "\\\\FS01\\Data",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": []
+   },
+   "expected": null
+  },
+  {
+   "name": "rule: glob characters are literal",
+   "suppressions": [
+    {
+     "kind": "rule",
+     "value": "Keep*"
+    }
+   ],
+   "subject": {
+    "rule_name": "KeepConfigRegexRed",
+    "path": "\\\\FS01\\Data\\IT\\Web.Config",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": [
+     "web-config-creds"
+    ]
+   },
+   "expected": null
+  },
+  {
+   "name": "path: whole-path glob",
+   "suppressions": [
+    {
+     "kind": "path",
+     "value": "\\\\fs01\\data\\*"
+    }
+   ],
+   "subject": {
+    "rule_name": "KeepConfigRegexRed",
+    "path": "\\\\FS01\\Data\\IT\\Web.Config",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": [
+     "web-config-creds"
+    ]
+   },
+   "expected": 0
+  },
+  {
+   "name": "path: anchored at both ends",
+   "suppressions": [
+    {
+     "kind": "path",
+     "value": "\\\\fs01\\data\\it"
+    }
+   ],
+   "subject": {
+    "rule_name": "KeepConfigRegexRed",
+    "path": "\\\\FS01\\Data\\IT\\Web.Config",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": [
+     "web-config-creds"
+    ]
+   },
+   "expected": null
+  },
+  {
+   "name": "path: star crosses separators",
+   "suppressions": [
+    {
+     "kind": "path",
+     "value": "*\\web.config"
+    }
+   ],
+   "subject": {
+    "rule_name": "KeepConfigRegexRed",
+    "path": "\\\\FS01\\Data\\IT\\Web.Config",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": [
+     "web-config-creds"
+    ]
+   },
+   "expected": 0
+  },
+  {
+   "name": "path: forward slashes equal backslashes",
+   "suppressions": [
+    {
+     "kind": "path",
+     "value": "//fs01/data/it/*"
+    }
+   ],
+   "subject": {
+    "rule_name": "KeepConfigRegexRed",
+    "path": "\\\\FS01\\Data\\IT\\Web.Config",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": [
+     "web-config-creds"
+    ]
+   },
+   "expected": 0
+  },
+  {
+   "name": "path: case-insensitive",
+   "suppressions": [
+    {
+     "kind": "path",
+     "value": "\\\\FS01\\DATA\\IT\\WEB.CONFIG"
+    }
+   ],
+   "subject": {
+    "rule_name": "KeepConfigRegexRed",
+    "path": "\\\\FS01\\Data\\IT\\Web.Config",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": [
+     "web-config-creds"
+    ]
+   },
+   "expected": 0
+  },
+  {
+   "name": "path: question mark is one character",
+   "suppressions": [
+    {
+     "kind": "path",
+     "value": "\\\\fs01\\data\\it\\web.confi?"
+    }
+   ],
+   "subject": {
+    "rule_name": "KeepConfigRegexRed",
+    "path": "\\\\FS01\\Data\\IT\\Web.Config",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": [
+     "web-config-creds"
+    ]
+   },
+   "expected": 0
+  },
+  {
+   "name": "path: question mark needs a character",
+   "suppressions": [
+    {
+     "kind": "path",
+     "value": "\\\\fs01\\data\\it\\web.config?"
+    }
+   ],
+   "subject": {
+    "rule_name": "KeepConfigRegexRed",
+    "path": "\\\\FS01\\Data\\IT\\Web.Config",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": [
+     "web-config-creds"
+    ]
+   },
+   "expected": null
+  },
+  {
+   "name": "path: bracket is literal",
+   "suppressions": [
+    {
+     "kind": "path",
+     "value": "\\\\h\\s\\[a].txt"
+    }
+   ],
+   "subject": {
+    "rule_name": null,
+    "path": "\\\\h\\s\\[a].txt",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": []
+   },
+   "expected": 0
+  },
+  {
+   "name": "path: bracket is not a class",
+   "suppressions": [
+    {
+     "kind": "path",
+     "value": "\\\\h\\s\\[a].txt"
+    }
+   ],
+   "subject": {
+    "rule_name": null,
+    "path": "\\\\h\\s\\a.txt",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": []
+   },
+   "expected": null
+  },
+  {
+   "name": "path: matches a share path",
+   "suppressions": [
+    {
+     "kind": "path",
+     "value": "\\\\fs01\\data"
+    }
+   ],
+   "subject": {
+    "rule_name": null,
+    "path": "\\\\FS01\\Data",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": []
+   },
+   "expected": 0
+  },
+  {
+   "name": "path: star matches empty",
+   "suppressions": [
+    {
+     "kind": "path",
+     "value": "\\\\fs01\\data*"
+    }
+   ],
+   "subject": {
+    "rule_name": null,
+    "path": "\\\\FS01\\Data",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": []
+   },
+   "expected": 0
+  },
+  {
+   "name": "path: several stars backtrack",
+   "suppressions": [
+    {
+     "kind": "path",
+     "value": "*a*b*c"
+    }
+   ],
+   "subject": {
+    "rule_name": null,
+    "path": "xaxbxbxc",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": []
+   },
+   "expected": 0
+  },
+  {
+   "name": "path: several stars, no match",
+   "suppressions": [
+    {
+     "kind": "path",
+     "value": "*a*b*c"
+    }
+   ],
+   "subject": {
+    "rule_name": null,
+    "path": "xaxcxb",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": []
+   },
+   "expected": null
+  },
+  {
+   "name": "path: question mark is one code point (astral)",
+   "suppressions": [
+    {
+     "kind": "path",
+     "value": "\\\\h\\s\\?.txt"
+    }
+   ],
+   "subject": {
+    "rule_name": null,
+    "path": "\\\\h\\s\\🔑.txt",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": []
+   },
+   "expected": 0
+  },
+  {
+   "name": "path: logical path is what is matched (alt path of an SCCM blob)",
+   "suppressions": [
+    {
+     "kind": "path",
+     "value": "*.kdbx"
+    }
+   ],
+   "subject": {
+    "rule_name": null,
+    "path": "\\\\sccm\\SCCMContentLib$\\DataLib\\vault.kdbx",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": []
+   },
+   "expected": 0
+  },
+  {
+   "name": "detector: id match",
+   "suppressions": [
+    {
+     "kind": "detector",
+     "value": "web-config-creds"
+    }
+   ],
+   "subject": {
+    "rule_name": "KeepConfigRegexRed",
+    "path": "\\\\FS01\\Data\\IT\\Web.Config",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": [
+     "web-config-creds"
+    ]
+   },
+   "expected": 0
+  },
+  {
+   "name": "detector: case-insensitive",
+   "suppressions": [
+    {
+     "kind": "detector",
+     "value": "WEB-CONFIG-CREDS"
+    }
+   ],
+   "subject": {
+    "rule_name": "KeepConfigRegexRed",
+    "path": "\\\\FS01\\Data\\IT\\Web.Config",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": [
+     "web-config-creds"
+    ]
+   },
+   "expected": 0
+  },
+  {
+   "name": "detector: no detectors",
+   "suppressions": [
+    {
+     "kind": "detector",
+     "value": "web-config-creds"
+    }
+   ],
+   "subject": {
+    "rule_name": null,
+    "path": "\\\\FS01\\Data",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": []
+   },
+   "expected": null
+  },
+  {
+   "name": "finding: id match",
+   "suppressions": [
+    {
+     "kind": "finding",
+     "value": "0123456789abcdef"
+    }
+   ],
+   "subject": {
+    "rule_name": "KeepConfigRegexRed",
+    "path": "\\\\FS01\\Data\\IT\\Web.Config",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": [
+     "web-config-creds"
+    ]
+   },
+   "expected": 0
+  },
+  {
+   "name": "finding: other id",
+   "suppressions": [
+    {
+     "kind": "finding",
+     "value": "fedcba9876543210"
+    }
+   ],
+   "subject": {
+    "rule_name": "KeepConfigRegexRed",
+    "path": "\\\\FS01\\Data\\IT\\Web.Config",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": [
+     "web-config-creds"
+    ]
+   },
+   "expected": null
+  },
+  {
+   "name": "first matching suppression is reported",
+   "suppressions": [
+    {
+     "kind": "rule",
+     "value": "Nope"
+    },
+    {
+     "kind": "path",
+     "value": "*"
+    },
+    {
+     "kind": "finding",
+     "value": "0123456789abcdef"
+    }
+   ],
+   "subject": {
+    "rule_name": "KeepConfigRegexRed",
+    "path": "\\\\FS01\\Data\\IT\\Web.Config",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": [
+     "web-config-creds"
+    ]
+   },
+   "expected": 1
+  },
+  {
+   "name": "no suppressions",
+   "suppressions": [],
+   "subject": {
+    "rule_name": "KeepConfigRegexRed",
+    "path": "\\\\FS01\\Data\\IT\\Web.Config",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": [
+     "web-config-creds"
+    ]
+   },
+   "expected": null
+  },
+  {
+   "name": "path: matches a DFS finding's file server path",
+   "suppressions": [
+    {
+     "kind": "path",
+     "value": "\\\\fs03\\finance$\\*"
+    }
+   ],
+   "subject": {
+    "rule_name": "KeepNameContainsRed",
+    "path": "\\\\corp.local\\dfs\\Finance\\Payroll\\svc_backup.txt",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": [],
+    "server_path": "\\\\FS03\\Finance$\\Payroll\\svc_backup.txt"
+   },
+   "expected": 0
+  },
+  {
+   "name": "path: still matches a DFS finding's namespace path",
+   "suppressions": [
+    {
+     "kind": "path",
+     "value": "//corp.local/dfs/finance/*"
+    }
+   ],
+   "subject": {
+    "rule_name": "KeepNameContainsRed",
+    "path": "\\\\corp.local\\dfs\\Finance\\Payroll\\svc_backup.txt",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": [],
+    "server_path": "\\\\FS03\\Finance$\\Payroll\\svc_backup.txt"
+   },
+   "expected": 0
+  },
+  {
+   "name": "path: the server path glob is anchored on the whole path",
+   "suppressions": [
+    {
+     "kind": "path",
+     "value": "\\\\fs03\\finance$"
+    }
+   ],
+   "subject": {
+    "rule_name": "KeepNameContainsRed",
+    "path": "\\\\corp.local\\dfs\\Finance\\Payroll\\svc_backup.txt",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": [],
+    "server_path": "\\\\FS03\\Finance$\\Payroll\\svc_backup.txt"
+   },
+   "expected": null
+  },
+  {
+   "name": "path: no server path, no server match",
+   "suppressions": [
+    {
+     "kind": "path",
+     "value": "\\\\fs03\\*"
+    }
+   ],
+   "subject": {
+    "rule_name": "KeepNameContainsRed",
+    "path": "\\\\corp.local\\dfs\\Finance\\Payroll\\svc_backup.txt",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": [],
+    "server_path": null
+   },
+   "expected": null
+  },
+  {
+   "name": "path: first in list order when each path matches a different one",
+   "suppressions": [
+    {
+     "kind": "rule",
+     "value": "Other"
+    },
+    {
+     "kind": "path",
+     "value": "\\\\fs03\\*"
+    },
+    {
+     "kind": "path",
+     "value": "\\\\corp.local\\*"
+    }
+   ],
+   "subject": {
+    "rule_name": "KeepNameContainsRed",
+    "path": "\\\\corp.local\\dfs\\Finance\\Payroll\\svc_backup.txt",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": [],
+    "server_path": "\\\\FS03\\Finance$\\Payroll\\svc_backup.txt"
+   },
+   "expected": 1
+  },
+  {
+   "name": "path: a trailing \\* also matches the share it hangs off",
+   "suppressions": [
+    {
+     "kind": "path",
+     "value": "\\\\DC01.corp.local\\SYSVOL\\*"
+    }
+   ],
+   "subject": {
+    "rule_name": null,
+    "path": "\\\\dc01.corp.local\\sysvol",
+    "finding_id": "78b8a420edbd9ba3",
+    "detector_ids": []
+   },
+   "expected": 0
+  },
+  {
+   "name": "path: a trailing \\* does not match a sibling sharing its prefix",
+   "suppressions": [
+    {
+     "kind": "path",
+     "value": "\\\\fs01\\IT\\*"
+    }
+   ],
+   "subject": {
+    "rule_name": null,
+    "path": "\\\\fs01\\ITx",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": []
+   },
+   "expected": null
+  },
+  {
+   "name": "path: a trailing \\* matches the directory itself on its file server",
+   "suppressions": [
+    {
+     "kind": "path",
+     "value": "\\\\fs03\\finance$\\*"
+    }
+   ],
+   "subject": {
+    "rule_name": null,
+    "path": "\\\\corp.local\\dfs\\finance",
+    "server_path": "\\\\fs03\\finance$",
+    "finding_id": "0123456789abcdef",
+    "detector_ids": []
+   },
+   "expected": 0
+  }
+ ],
+ "duplicates": [
+  {
+   "a": {
+    "kind": "rule",
+    "value": "KeepX"
+   },
+   "b": {
+    "kind": "rule",
+    "value": "keepx"
+   },
+   "duplicate": true
+  },
+  {
+   "a": {
+    "kind": "path",
+    "value": "\\\\H\\S\\*"
+   },
+   "b": {
+    "kind": "path",
+    "value": "//h/s/*"
+   },
+   "duplicate": true
+  },
+  {
+   "a": {
+    "kind": "detector",
+    "value": "Kdbx"
+   },
+   "b": {
+    "kind": "detector",
+    "value": "kdbx"
+   },
+   "duplicate": true
+  },
+  {
+   "a": {
+    "kind": "rule",
+    "value": "kdbx"
+   },
+   "b": {
+    "kind": "detector",
+    "value": "kdbx"
+   },
+   "duplicate": false
+  },
+  {
+   "a": {
+    "kind": "path",
+    "value": "\\\\h\\s\\a"
+   },
+   "b": {
+    "kind": "path",
+    "value": "\\\\h\\s\\a*"
+   },
+   "duplicate": false
+  }
+ ]
+}

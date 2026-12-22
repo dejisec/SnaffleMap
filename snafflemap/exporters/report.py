@@ -1,14 +1,27 @@
+"""The self-contained interactive HTML report.
+
+The report is one HTML file: the CSS and the JS application
+(``templates/report/``) inlined, and the data of :mod:`snafflemap.exporters.report_data`
+in a ``<script id="sm-data" type="application/json">`` element.
+"""
+
 from __future__ import annotations
 
-import json as _json
+import base64
+import hashlib
+import json
 import re
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
-from jinja2 import Environment, PackageLoader
-
-from snafflemap.exporters._utils import human_size
+from snafflemap.analysis.models import Enrichment
+from snafflemap.delta import GoneFinding
+from snafflemap.exporters.markup import inline_style, template_env, write_text
+from snafflemap.exporters.report_data import build_data
 from snafflemap.models import ResultSet
-
+from snafflemap.provenance import Provenance
+from snafflemap.sorters import SortKey
+from snafflemap.suppress import Suppression
 
 _REPORT_DIR = Path(__file__).resolve().parent.parent / "templates" / "report"
 _JS_ORDER = [
@@ -18,6 +31,8 @@ _JS_ORDER = [
     "facets.js",
     "sortgroup.js",
     "store.js",
+    "commands.js",
+    "view.js",
     "list.js",
     "detail.js",
     "rail.js",
@@ -27,9 +42,14 @@ _JS_ORDER = [
     "app.js",
 ]
 
+#: Anything in the JS that opens or closes a script element, or the comment
+#: opener that would put the HTML parser into the double-escaped state.
+#: ``\\x3C`` is ``<`` in a JS string, template or regex, and inert in a
+#: comment.
+_JS_BREAKOUT = re.compile(r"<(?=!--|/?script)", re.IGNORECASE)
+
 
 def _read_assets() -> tuple[str, str]:
-    """Return (css_text, concatenated_js_text) read from the modular source dir."""
     css = (_REPORT_DIR / "app.css").read_text(encoding="utf-8")
     js_parts = [
         (_REPORT_DIR / "js" / name).read_text(encoding="utf-8") for name in _JS_ORDER
@@ -37,129 +57,85 @@ def _read_assets() -> tuple[str, str]:
     return css, "\n".join(js_parts)
 
 
-def _json_for_script(obj) -> str:
+def _inline_assets() -> tuple[str, str]:
+    css, js = _read_assets()
+    return inline_style(css), _JS_BREAKOUT.sub(r"\\x3C", js)
+
+
+def _json_for_script(obj: object) -> str:
     """Serialize to JSON safe to embed in an HTML <script> element.
 
-    Escapes <, >, & (and U+2028/U+2029) so a literal </script> or HTML in the
-    data cannot break out of the script element. JSON.parse decodes the \\uXXXX
-    escapes transparently.
+    ``ensure_ascii`` escapes U+2028/U+2029 and lone surrogates (a path the parser read
+    with ``surrogateescape``, which UTF-8 cannot encode). ``<``, ``>`` and ``&`` are
+    escaped too, so a literal ``</script>`` or HTML in the data cannot end the script
+    element.
     """
-    text = _json.dumps(obj, ensure_ascii=False)
+    text = json.dumps(obj, ensure_ascii=True, separators=(",", ":"))
+    return text.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+
+
+def _csp(script: str) -> str:
+    """Only the inlined application may run (by hash); nothing is fetched or sent."""
+    digest = base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest())
     return (
-        text.replace("<", "\\u003c")
-        .replace(">", "\\u003e")
-        .replace("&", "\\u0026")
-        .replace(" ", "\\u2028")
-        .replace(" ", "\\u2029")
+        "default-src 'none'; "
+        f"script-src 'sha256-{digest.decode('ascii')}'; "
+        "style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; "
+        "form-action 'none'; base-uri 'none'"
     )
-
-
-def _meta_for(finding, enrichment, delta=None) -> dict:
-    path = (
-        getattr(finding, "file_path", None)
-        or getattr(finding, "share_path", None)
-        or getattr(finding, "dir_path", "")
-    )
-    ftype = (
-        "file"
-        if hasattr(finding, "file_path")
-        else "share"
-        if hasattr(finding, "share_path")
-        else "dir"
-    )
-    actions = []
-    crackable = False
-    detector_ids: list[str] = []
-    score = 0
-    tier = "Low"
-    if enrichment is not None:
-        enr = enrichment.get(finding.finding_id)
-        if enr is not None:
-            score = enr.score.value
-            tier = enr.score.tier
-            for hit in enr.detectors:
-                actions.append({"label": hit.label, "cmd": hit.action})
-                crackable = crackable or hit.crackable
-                detector_ids.append(hit.id)
-    modified = getattr(finding, "modified_date", None)
-    return {
-        "path": path,
-        "host": getattr(finding, "hostname", ""),
-        "share": getattr(finding, "share_name", ""),
-        "type": ftype,
-        "crackable": crackable,
-        "writable": bool(
-            getattr(finding, "can_write", False)
-            or getattr(finding, "can_modify", False)
-        ),
-        "actions": actions,
-        "rule": getattr(finding, "rule_name", ""),
-        "detector_ids": detector_ids,
-        "severity": finding.severity.value,
-        "score": score,
-        "tier": tier,
-        "size": getattr(finding, "file_size", None),
-        "modified": modified.isoformat() if modified is not None else "",
-        "matched": getattr(finding, "matched_string", "") or "",
-        "snippet": getattr(finding, "match_context", "") or "",
-        "sources": list(getattr(finding, "sources", ())),
-        "delta_status": (delta or {}).get(finding.finding_id),
-    }
-
-
-def _delta_counts(delta: dict | None) -> dict[str, int]:
-    """Count occurrences of each delta status."""
-    counts: dict[str, int] = {"new": 0, "persisted": 0, "escalated": 0}
-    for status in (delta or {}).values():
-        if status in counts:
-            counts[status] += 1
-        else:
-            counts[status] = counts.get(status, 0) + 1
-    return counts
 
 
 def export(
     result_set: ResultSet,
     path: str | Path,
     *,
-    enrichment=None,
-    triage=None,
-    suppressions=None,
+    enrichment: Mapping[str, Enrichment] | None = None,
     report_name: str = "report",
-    delta=None,
-    resolved=None,
+    report_id: str | None = None,
+    provenance: Provenance | None = None,
+    sort: Sequence[SortKey] = (),
+    triage: Mapping[str, object] | None = None,
+    suppressions: Sequence[Mapping[str, str]] = (),
+    delta: Mapping[str, str] | None = None,
+    gone: Sequence[GoneFinding] = (),
+    suppressed: Mapping[str, Suppression] | None = None,
+    mirror: Mapping[str, Path] | None = None,
+    mirror_enabled: bool = False,
+    link_base: str | Path | None = None,
 ) -> None:
+    """Write the self-contained interactive report of *result_set* to *path*.
+
+    The arguments are those of :func:`build_data`; *link_base* defaults to *path*'s
+    directory.
+    """
     path = Path(path)
-    env = Environment(
-        loader=PackageLoader("snafflemap", "templates"),
-        autoescape=True,
-        trim_blocks=True,
-        lstrip_blocks=True,
+    sm_data = build_data(
+        result_set,
+        enrichment=enrichment,
+        report_name=report_name,
+        report_id=report_id,
+        provenance=provenance,
+        sort=sort,
+        triage=triage,
+        suppressions=suppressions,
+        delta=delta,
+        gone=gone,
+        suppressed=suppressed,
+        mirror=mirror,
+        mirror_enabled=mirror_enabled,
+        link_base=Path(link_base) if link_base is not None else path.parent,
     )
-    env.filters["human_size"] = human_size
-    template = env.get_template("report/shell.html.j2")
-    app_css, app_js = _read_assets()
-    # Defuse any literal </script> inside the JS so it can't close the inline
-    # <script> element. The backslash form is identical in JS string/regex
-    # contexts but is not recognized as a tag close by the HTML parser.
-    app_js = re.sub(r"</(script)", r"<\\/\1", app_js, flags=re.IGNORECASE)
-
-    meta = {
-        fnd.finding_id: _meta_for(fnd, enrichment, delta)
-        for fnd in (*result_set.files, *result_set.shares, *result_set.dirs)
-    }
-    sm_data = {
-        "report_id": report_name,
-        "triage": triage or {},
-        "suppressions": suppressions or [],
-        "resolved": resolved or [],
-        "meta": meta,
-    }
-
-    html = template.render(
-        report_id=report_name,
-        app_css=app_css,
-        app_js=app_js,
-        sm_data_json=_json_for_script(sm_data),
+    app_css, app_js = _inline_assets()
+    html = (
+        template_env()
+        .get_template("report/shell.html.j2")
+        .render(
+            title=sm_data["report_name"],
+            redaction=sm_data["redaction"],
+            csp=_csp(app_js),
+            app_css=app_css,
+            app_js=app_js,
+            sm_data_json=_json_for_script(sm_data),
+        )
     )
-    path.write_text(html, encoding="utf-8")
+    write_text(path, html)

@@ -1,0 +1,620 @@
+{
+ "schema": "snafflemap-sort-vectors/1",
+ "description": "Conformance cases for sorting (spec: snafflemap/sorters.py module docstring). Records are the records of query_vectors.json (score null = not enriched). Sorting the records ids_in, in that order, by keys must give expected_ids; every errors item must be rejected as sort keys.",
+ "cases": [
+  {
+   "keys": [
+    "severity",
+    "-score"
+   ],
+   "ids_in": [
+    "d1",
+    "s2",
+    "s1",
+    "f7",
+    "f6",
+    "f5",
+    "f4",
+    "f3",
+    "f2",
+    "f1"
+   ],
+   "expected_ids": [
+    "f1",
+    "s1",
+    "f2",
+    "f7",
+    "d1",
+    "f3",
+    "f6",
+    "s2",
+    "f4",
+    "f5"
+   ]
+  },
+  {
+   "keys": [
+    "-severity"
+   ],
+   "ids_in": [
+    "d1",
+    "s2",
+    "s1",
+    "f7",
+    "f6",
+    "f5",
+    "f4",
+    "f3",
+    "f2",
+    "f1"
+   ],
+   "expected_ids": [
+    "f5",
+    "s2",
+    "f4",
+    "f6",
+    "f3",
+    "f7",
+    "d1",
+    "f2",
+    "s1",
+    "f1"
+   ]
+  },
+  {
+   "keys": [
+    "score"
+   ],
+   "ids_in": [
+    "d1",
+    "s2",
+    "s1",
+    "f7",
+    "f6",
+    "f5",
+    "f4",
+    "f3",
+    "f2",
+    "f1"
+   ],
+   "expected_ids": [
+    "s2",
+    "d1",
+    "f5",
+    "f7",
+    "f3",
+    "s1",
+    "f2",
+    "f1",
+    "f6",
+    "f4"
+   ]
+  },
+  {
+   "keys": [
+    "-score"
+   ],
+   "ids_in": [
+    "d1",
+    "s2",
+    "s1",
+    "f7",
+    "f6",
+    "f5",
+    "f4",
+    "f3",
+    "f2",
+    "f1"
+   ],
+   "expected_ids": [
+    "f1",
+    "f2",
+    "s1",
+    "f3",
+    "f7",
+    "f5",
+    "d1",
+    "s2",
+    "f6",
+    "f4"
+   ]
+  },
+  {
+   "keys": [
+    "path"
+   ],
+   "ids_in": [
+    "d1",
+    "s2",
+    "s1",
+    "f7",
+    "f6",
+    "f5",
+    "f4",
+    "f3",
+    "f2",
+    "f1"
+   ],
+   "expected_ids": [
+    "f7",
+    "s1",
+    "f1",
+    "d1",
+    "s2",
+    "f2",
+    "f4",
+    "f6",
+    "f3",
+    "f5"
+   ]
+  },
+  {
+   "keys": [
+    "-path"
+   ],
+   "ids_in": [
+    "d1",
+    "s2",
+    "s1",
+    "f7",
+    "f6",
+    "f5",
+    "f4",
+    "f3",
+    "f2",
+    "f1"
+   ],
+   "expected_ids": [
+    "f5",
+    "f3",
+    "f6",
+    "f4",
+    "f2",
+    "s2",
+    "d1",
+    "f1",
+    "s1",
+    "f7"
+   ]
+  },
+  {
+   "keys": [
+    "host",
+    "share"
+   ],
+   "ids_in": [
+    "d1",
+    "s2",
+    "s1",
+    "f7",
+    "f6",
+    "f5",
+    "f4",
+    "f3",
+    "f2",
+    "f1"
+   ],
+   "expected_ids": [
+    "s1",
+    "f1",
+    "d1",
+    "f2",
+    "s2",
+    "f4",
+    "f6",
+    "f7",
+    "f3",
+    "f5"
+   ]
+  },
+  {
+   "keys": [
+    "-host"
+   ],
+   "ids_in": [
+    "d1",
+    "s2",
+    "s1",
+    "f7",
+    "f6",
+    "f5",
+    "f4",
+    "f3",
+    "f2",
+    "f1"
+   ],
+   "expected_ids": [
+    "f5",
+    "f3",
+    "f7",
+    "f6",
+    "d1",
+    "f2",
+    "s2",
+    "f4",
+    "s1",
+    "f1"
+   ]
+  },
+  {
+   "keys": [
+    "-share",
+    "-path"
+   ],
+   "ids_in": [
+    "d1",
+    "s2",
+    "s1",
+    "f7",
+    "f6",
+    "f5",
+    "f4",
+    "f3",
+    "f2",
+    "f1"
+   ],
+   "expected_ids": [
+    "f4",
+    "f2",
+    "s2",
+    "f3",
+    "f1",
+    "f7",
+    "f6",
+    "d1",
+    "s1",
+    "f5"
+   ]
+  },
+  {
+   "keys": [
+    "rule"
+   ],
+   "ids_in": [
+    "d1",
+    "s2",
+    "s1",
+    "f7",
+    "f6",
+    "f5",
+    "f4",
+    "f3",
+    "f2",
+    "f1"
+   ],
+   "expected_ids": [
+    "s1",
+    "f4",
+    "f7",
+    "f6",
+    "f1",
+    "f2",
+    "f3",
+    "f5",
+    "d1",
+    "s2"
+   ]
+  },
+  {
+   "keys": [
+    "-rule"
+   ],
+   "ids_in": [
+    "d1",
+    "s2",
+    "s1",
+    "f7",
+    "f6",
+    "f5",
+    "f4",
+    "f3",
+    "f2",
+    "f1"
+   ],
+   "expected_ids": [
+    "f5",
+    "f3",
+    "f2",
+    "f1",
+    "f6",
+    "f7",
+    "f4",
+    "s1",
+    "d1",
+    "s2"
+   ]
+  },
+  {
+   "keys": [
+    "size"
+   ],
+   "ids_in": [
+    "d1",
+    "s2",
+    "s1",
+    "f7",
+    "f6",
+    "f5",
+    "f4",
+    "f3",
+    "f2",
+    "f1"
+   ],
+   "expected_ids": [
+    "f4",
+    "f7",
+    "f6",
+    "f1",
+    "f2",
+    "f5",
+    "f3",
+    "s1",
+    "d1",
+    "s2"
+   ]
+  },
+  {
+   "keys": [
+    "-size"
+   ],
+   "ids_in": [
+    "d1",
+    "s2",
+    "s1",
+    "f7",
+    "f6",
+    "f5",
+    "f4",
+    "f3",
+    "f2",
+    "f1"
+   ],
+   "expected_ids": [
+    "f3",
+    "f5",
+    "f2",
+    "f1",
+    "f6",
+    "f7",
+    "f4",
+    "s1",
+    "d1",
+    "s2"
+   ]
+  },
+  {
+   "keys": [
+    "modified"
+   ],
+   "ids_in": [
+    "d1",
+    "s2",
+    "s1",
+    "f7",
+    "f6",
+    "f5",
+    "f4",
+    "f3",
+    "f2",
+    "f1"
+   ],
+   "expected_ids": [
+    "f3",
+    "f1",
+    "f2",
+    "f7",
+    "f6",
+    "f5",
+    "f4",
+    "s1",
+    "d1",
+    "s2"
+   ]
+  },
+  {
+   "keys": [
+    "-modified"
+   ],
+   "ids_in": [
+    "d1",
+    "s2",
+    "s1",
+    "f7",
+    "f6",
+    "f5",
+    "f4",
+    "f3",
+    "f2",
+    "f1"
+   ],
+   "expected_ids": [
+    "f4",
+    "f5",
+    "f6",
+    "f7",
+    "f2",
+    "f1",
+    "f3",
+    "s1",
+    "d1",
+    "s2"
+   ]
+  },
+  {
+   "keys": [
+    "found"
+   ],
+   "ids_in": [
+    "d1",
+    "s2",
+    "s1",
+    "f7",
+    "f6",
+    "f5",
+    "f4",
+    "f3",
+    "f2",
+    "f1"
+   ],
+   "expected_ids": [
+    "s1",
+    "s2",
+    "d1",
+    "f1",
+    "f2",
+    "f5",
+    "f7",
+    "f6",
+    "f3",
+    "f4"
+   ]
+  },
+  {
+   "keys": [
+    "-found"
+   ],
+   "ids_in": [
+    "d1",
+    "s2",
+    "s1",
+    "f7",
+    "f6",
+    "f5",
+    "f4",
+    "f3",
+    "f2",
+    "f1"
+   ],
+   "expected_ids": [
+    "f7",
+    "f5",
+    "f2",
+    "f1",
+    "d1",
+    "s2",
+    "s1",
+    "f6",
+    "f3",
+    "f4"
+   ]
+  },
+  {
+   "keys": [
+    "type",
+    "-severity"
+   ],
+   "ids_in": [
+    "d1",
+    "s2",
+    "s1",
+    "f7",
+    "f6",
+    "f5",
+    "f4",
+    "f3",
+    "f2",
+    "f1"
+   ],
+   "expected_ids": [
+    "f5",
+    "f4",
+    "f6",
+    "f3",
+    "f7",
+    "f2",
+    "f1",
+    "s2",
+    "s1",
+    "d1"
+   ]
+  },
+  {
+   "keys": [
+    "-type",
+    "path"
+   ],
+   "ids_in": [
+    "d1",
+    "s2",
+    "s1",
+    "f7",
+    "f6",
+    "f5",
+    "f4",
+    "f3",
+    "f2",
+    "f1"
+   ],
+   "expected_ids": [
+    "d1",
+    "s1",
+    "s2",
+    "f7",
+    "f1",
+    "f2",
+    "f4",
+    "f6",
+    "f3",
+    "f5"
+   ]
+  },
+  {
+   "keys": [
+    "SEVERITY",
+    " -Score "
+   ],
+   "ids_in": [
+    "d1",
+    "s2",
+    "s1",
+    "f7",
+    "f6",
+    "f5",
+    "f4",
+    "f3",
+    "f2",
+    "f1"
+   ],
+   "expected_ids": [
+    "f1",
+    "s1",
+    "f2",
+    "f7",
+    "d1",
+    "f3",
+    "f6",
+    "s2",
+    "f4",
+    "f5"
+   ]
+  }
+ ],
+ "errors": [
+  {
+   "keys": [
+    "bogus"
+   ]
+  },
+  {
+   "keys": [
+    ""
+   ]
+  },
+  {
+   "keys": [
+    "-"
+   ]
+  },
+  {
+   "keys": [
+    "name"
+   ]
+  },
+  {
+   "keys": [
+    "severity",
+    ""
+   ]
+  }
+ ]
+}

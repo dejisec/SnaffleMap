@@ -1,0 +1,57 @@
+/* The same roles and colours as the interactive report (report/app.css). */
+:root {
+  --bg: #161718; --line: #2b2d30; --text: #d6d7d9; --strong: #fff; --dim: #9a9da3; --link: #83b4f8; --warn: #efc655;
+  --black: #000; --ring: #e4e5e7; --red: #f0524d; --yellow: #e8b931; --green: #4cae68; --gray: #80848b;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #fff; --line: #dcdfe3; --text: #2a2d31; --strong: #0c0d0f; --dim: #5d6268; --link: #1a59b8; --warn: #7a5a00;
+    --ring: transparent; --red: #d92f2a; --yellow: #dba800; --green: #2f8f4b; --gray: #878c94;
+    color-scheme: light;
+  }
+}
+body { margin: 0; padding: 24px 28px 64px; background: var(--bg); color: var(--text); font: 13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
+h1, h2, h3 { color: var(--strong); font-weight: 600; }
+h1 { margin: 0 0 14px; font-size: 22px; }
+h2 { margin: 40px 0 4px; font-size: 17px; }
+h3 { margin: 22px 0 8px; font-size: 14px; }
+p { max-width: 90ch; }
+a { color: var(--link); text-underline-offset: 2px; }
+code, pre, .path { font: 12px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+table { width: 100%; margin: 8px 0 20px; border-collapse: collapse; }
+th, td { box-sizing: border-box; padding: 7px 14px 7px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { position: sticky; top: 0; background: var(--bg); color: var(--dim); font-weight: 500; white-space: nowrap; }
+td { overflow-wrap: anywhere; }
+td:first-child, td.short { white-space: nowrap; overflow-wrap: normal; }
+td:first-child code { color: var(--dim); }
+td.path { min-width: 220px; color: var(--strong); }
+/* The tables of all severities line up. */
+.files { table-layout: fixed; min-width: 1240px; }
+.files .id { width: 134px; }
+.files .rule { width: 200px; }
+.files .perms { width: 56px; }
+.files .size { width: 74px; }
+.files .date { width: 158px; }
+.files .score { width: 90px; }
+.files .status { width: 112px; }
+.sev { white-space: nowrap; }
+.sev::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1.5px var(--r, transparent); }
+.sev-Black { --c: var(--black); --r: var(--ring); }
+.sev-Red { --c: var(--red); }
+.sev-Yellow { --c: var(--yellow); }
+.sev-Green { --c: var(--green); }
+.sev-Gray { --c: var(--gray); }
+dl.provenance { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 18px; margin: 0; }
+dl.provenance dt, .note, .extra { color: var(--dim); }
+dl.provenance dd { margin: 0; overflow-wrap: anywhere; }
+.redacted { color: var(--warn); }
+@media print {
+  :root { --bg: #fff; --line: #bbb; --text: #000; --strong: #000; --dim: #444; --link: #000; --warn: #000; --ring: transparent; --red: #c9221d; --yellow: #d9a400; --green: #2a8245; }
+  body { padding: 0; font-size: 9pt; }
+  th { position: static; }
+  .files { table-layout: auto; min-width: 0; }
+  tr { break-inside: avoid; }
+  .sev::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

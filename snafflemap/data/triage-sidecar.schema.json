@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SnaffleMap triage sidecar (snafflemap-triage/2)",
+  "description": "Triage decisions and suppressions exported by the SnaffleMap HTML report and read by the CLI (--triage, --suppress). Implemented by snafflemap/triage.py and snafflemap/templates/report/js/store.js. A timestamp must also name a real calendar instant (no 2026-02-30), which the pattern alone does not check, and every string must be well-formed Unicode (no lone surrogate such as \\ud800). Merging: the later updated_at (compared as instants at millisecond precision, incoming wins a tie) supplies status, starred and updated_at; notes are unioned, de-duplicated on (by, instant, text) and ordered by instant; duplicate suppressions (same kind and normalised value) keep the first.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "report_id", "exported_at", "triage", "suppressions"],
+  "properties": {
+    "schema": { "const": "snafflemap-triage/2" },
+    "report_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The report the sidecar was exported from."
+    },
+    "exported_at": { "$ref": "#/$defs/timestamp" },
+    "triage": {
+      "type": "object",
+      "description": "Triage state by finding_id. Only findings an operator changed appear.",
+      "propertyNames": { "$ref": "#/$defs/findingId" },
+      "additionalProperties": { "$ref": "#/$defs/entry" }
+    },
+    "suppressions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/suppression" }
+    }
+  },
+  "$defs": {
+    "findingId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$",
+      "description": "SnaffleMap finding identity (v2)."
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-9]{2})$",
+      "description": "ISO 8601 with seconds and an explicit offset; the report writes UTC with milliseconds (Date.prototype.toISOString)."
+    },
+    "status": {
+      "enum": ["new", "triaged", "confirmed-loot", "false-positive", "reported"]
+    },
+    "note": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "at"],
+      "properties": {
+        "text": { "type": "string" },
+        "at": { "$ref": "#/$defs/timestamp" },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The operator who wrote the note."
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "starred", "notes", "updated_at"],
+      "properties": {
+        "status": { "$ref": "#/$defs/status" },
+        "starred": { "type": "boolean" },
+        "notes": { "type": "array", "items": { "$ref": "#/$defs/note" } },
+        "updated_at": { "$ref": "#/$defs/timestamp" }
+      }
+    },
+    "suppression": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "value", "created_at"],
+      "properties": {
+        "kind": {
+          "enum": ["rule", "path", "detector", "finding"],
+          "description": "Matching semantics: snafflemap/suppress.py module docstring."
+        },
+        "value": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 },
+        "created_at": { "$ref": "#/$defs/timestamp" }
+      },
+      "if": { "properties": { "kind": { "const": "finding" } } },
+      "then": { "properties": { "value": { "$ref": "#/$defs/findingId" } } }
+    }
+  }
+}

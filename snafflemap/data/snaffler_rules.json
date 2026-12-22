@@ -1,0 +1,1659 @@
+{
+ "_meta": {
+  "generator": "scripts/gen_snaffler_rules.py",
+  "license": "GPL-3.0-only",
+  "notice": "Rule names, word lists and descriptions from Snaffler (by l0ss, Sh3r4 and contributors), GPL-3.0-only; see NOTICE.",
+  "snaffler_commit": "50ed78372b2cdf6df5a61cfdf6fd49c0d575331f",
+  "source": "https://github.com/SnaffCon/Snaffler"
+ },
+ "rules": {
+  "CertContentByEnding": {
+   "description": "Files ending like this will be grepped for private keys.",
+   "match_action": "Relay",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [
+    "KeepInlinePrivateKey"
+   ],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/UserFiles/SSH/RelayPrivKeyByEnding.toml",
+   "triage": "Green",
+   "word_list": [
+    "_rsa",
+    "_dsa",
+    "_ed25519",
+    "_ecdsa"
+   ],
+   "wordlist_type": "EndsWith"
+  },
+  "DiscardByFileExtension": {
+   "description": "Skip any further scanning for files with these extensions.",
+   "match_action": "Discard",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Discard/DiscardByFileExtension.toml",
+   "triage": "Green",
+   "word_list": [
+    "\\.bmp",
+    "\\.eps",
+    "\\.gif",
+    "\\.ico",
+    "\\.jfi",
+    "\\.jfif",
+    "\\.jif",
+    "\\.jpe",
+    "\\.jpeg",
+    "\\.jpg",
+    "\\.png",
+    "\\.psd",
+    "\\.svg",
+    "\\.tif",
+    "\\.tiff",
+    "\\.webp",
+    "\\.xcf",
+    "\\.ttf",
+    "\\.otf",
+    "\\.lock",
+    "\\.css",
+    "\\.less",
+    "\\.admx",
+    "\\.adml",
+    "\\.xsd",
+    "\\.nse",
+    "\\.xsl"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "DiscardByFileName": {
+   "description": "Skip any further scanning for files with these names.",
+   "match_action": "Discard",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Discard/DiscardByFileName.toml",
+   "triage": "Green",
+   "word_list": [
+    "jmxremote\\.password\\.template",
+    "sceregvl\\.inf"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "DiscardLargeFalsePosDirs": {
+   "description": "File paths that will be skipped entirely.",
+   "match_action": "Discard",
+   "match_length": 0,
+   "match_location": "FilePath",
+   "relay_targets": [],
+   "scope": "DirectoryEnumeration",
+   "source": "PathRules/Discard/DiscardLargeFalsePosDirs.toml",
+   "triage": "Green",
+   "word_list": [
+    "\\\\puppet\\\\share\\\\doc",
+    "\\\\lib\\\\ruby",
+    "\\\\lib\\\\site-packages",
+    "\\\\usr\\\\share\\\\doc",
+    "node_modules",
+    "vendor\\\\bundle",
+    "vendor\\\\cache",
+    "\\\\doc\\\\openssl",
+    "Anaconda3\\\\Lib\\\\test",
+    "WindowsPowerShell\\\\Modules",
+    "Python\\d*\\\\Lib",
+    "Reference Assemblies\\\\Microsoft\\\\Framework\\\\.NETFramework",
+    "dotnet\\\\sdk",
+    "dotnet\\\\shared",
+    "Modules\\\\Microsoft\\.PowerShell\\.Security",
+    "Windows\\\\assembly"
+   ],
+   "wordlist_type": "Contains"
+  },
+  "DiscardNonFileShares": {
+   "description": "Skips scanning inside shares ending with these words.",
+   "match_action": "Discard",
+   "match_length": 0,
+   "match_location": "ShareName",
+   "relay_targets": [],
+   "scope": "ShareEnumeration",
+   "source": "ShareRules/Discard/DiscardNonFileShares.toml",
+   "triage": "Green",
+   "word_list": [
+    "\\\\print\\$",
+    "\\\\ipc\\$"
+   ],
+   "wordlist_type": "EndsWith"
+  },
+  "DiscardPostMatchByName": {
+   "description": "Post-match check for specific filenames",
+   "match_action": "Discard",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "PostMatch",
+   "source": "PostMatchRules/DiscardPostMatchByName.toml",
+   "triage": "Green",
+   "word_list": [
+    "credentialprovider\\.idl",
+    "pspasswd64\\.exe",
+    "pspasswd\\.exe",
+    "psexec\\.exe",
+    "psexec64\\.exe"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "DiscardPostMatchByPath": {
+   "description": "Post-match check for specific path elements",
+   "match_action": "Discard",
+   "match_length": 0,
+   "match_location": "FilePath",
+   "relay_targets": [],
+   "scope": "PostMatch",
+   "source": "PostMatchRules/DiscardPostMatchByPath.toml",
+   "triage": "Green",
+   "word_list": [
+    "Windows Kits\\\\10",
+    "Git\\\\mingw64",
+    "Git\\\\usr\\\\lib",
+    "ProgramData\\\\Microsoft\\\\NetFramework\\\\BreadcrumbStore",
+    "\\.MSSQLSERVER\\\\MSSQL\\\\Binn\\\\Templates"
+   ],
+   "wordlist_type": "Contains"
+  },
+  "DiscardWinSystemDirs": {
+   "description": "File paths that will be skipped entirely.",
+   "match_action": "Discard",
+   "match_length": 0,
+   "match_location": "FilePath",
+   "relay_targets": [],
+   "scope": "DirectoryEnumeration",
+   "source": "PathRules/Discard/DiscardWinSystemDirs.toml",
+   "triage": "Green",
+   "word_list": [
+    "\\\\winsxs",
+    "\\\\syswow64",
+    "\\\\system32",
+    "\\\\systemapps",
+    "\\\\windows\\\\servicing",
+    "\\\\servicing",
+    "\\\\Microsoft\\.NET\\\\Framework",
+    "\\\\windows\\\\immersivecontrolpanel",
+    "\\\\windows\\\\diagnostics",
+    "\\\\windows\\\\debug",
+    "\\\\locale",
+    "\\\\chocolatey\\\\helpers",
+    "\\\\sources\\\\sxs",
+    "\\\\localization",
+    "\\\\AppData\\\\Local\\\\Microsoft",
+    "\\\\AppData\\\\Roaming\\\\Microsoft\\\\Windows",
+    "\\\\AppData\\\\Roaming\\\\Microsoft\\\\Teams",
+    "\\\\wsuscontent",
+    "\\\\Application Data\\\\Microsoft\\\\CLR Security Config",
+    "\\\\servicing\\\\LCU"
+   ],
+   "wordlist_type": "Contains"
+  },
+  "KeepAwsKeysInCode": {
+   "description": "Files with contents matching these regexen are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileContentAsString",
+   "relay_targets": [],
+   "scope": "ContentsEnumeration",
+   "source": "FileRules/Keep/Code/KeepAwsKeysInCode.toml",
+   "triage": "Red",
+   "word_list": [
+    "aws[_\\-\\.]?key",
+    "(\\s|\\'|\\\"|\\^|=)(A3T[A-Z0-9]|AKIA|AGPA|AROA|AIPA|ANPA|ANVA|ASIA)[A-Z2-7]{12,16}(\\s|\\'|\\\"|$)"
+   ],
+   "wordlist_type": "Regex"
+  },
+  "KeepCSharpDbConnStringsRed": {
+   "description": "Match SQL connection strings that appear to have a password.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileContentAsString",
+   "relay_targets": [],
+   "scope": "ContentsEnumeration",
+   "source": "FileRules/Keep/Code/CSharpAndASP/KeepCSharpDbConnStrings.toml",
+   "triage": "Red",
+   "word_list": [
+    "Data Source=.+(;|)Password=.+(;|)",
+    "Password=.+(;|)Data Source=.+(;|)"
+   ],
+   "wordlist_type": "Regex"
+  },
+  "KeepCSharpDbConnStringsYellow": {
+   "description": "Match SQL connection strings that appear to use integrated security (so no passwords).",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileContentAsString",
+   "relay_targets": [],
+   "scope": "ContentsEnumeration",
+   "source": "FileRules/Keep/Code/CSharpAndASP/KeepCSharpDbConnStrings.toml",
+   "triage": "Yellow",
+   "word_list": [
+    "Data Source=.+Integrated Security=(SSPI|true)",
+    "Integrated Security=(SSPI|true);.*Data Source=.+"
+   ],
+   "wordlist_type": "Regex"
+  },
+  "KeepCSharpViewstateKeys": {
+   "description": "Files with contents matching these regexen are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileContentAsString",
+   "relay_targets": [],
+   "scope": "ContentsEnumeration",
+   "source": "FileRules/Keep/Code/CSharpAndASP/KeepCSharpViewstateKeys.toml",
+   "triage": "Red",
+   "word_list": [
+    "validationkey\\s*=\\s*[\\'\\\"][^\\'\\\"]....",
+    "decryptionkey\\s*=\\s*[\\'\\\"][^\\'\\\"]...."
+   ],
+   "wordlist_type": "Regex"
+  },
+  "KeepCloudApiKeysByName": {
+   "description": "Files with these exact names are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/UserFiles/APIKeys/KeepCloudApiKeysByName.toml",
+   "triage": "Black",
+   "word_list": [
+    "\\.tugboat"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepCloudApiKeysByPath": {
+   "description": "Files with a path containing these strings are very very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FilePath",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/UserFiles/APIKeys/KeepCloudApiKeysByPath.toml",
+   "triage": "Black",
+   "word_list": [
+    "\\\\\\.aws\\\\",
+    "doctl\\\\config.yaml"
+   ],
+   "wordlist_type": "Contains"
+  },
+  "KeepCmdCredentials": {
+   "description": "Files with contents matching these regexen are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileContentAsString",
+   "relay_targets": [],
+   "scope": "ContentsEnumeration",
+   "source": "FileRules/Keep/Code/Cmd/KeepCmdCredentials.toml",
+   "triage": "Red",
+   "word_list": [
+    "passwo?r?d\\s*=\\s*[\\'\\\"][^\\'\\\"]....",
+    "schtasks.{1,300}(/rp\\s|/p\\s)",
+    "net user ",
+    "psexec .{0,100} -p ",
+    "net use .{0,300} /user:",
+    "cmdkey "
+   ],
+   "wordlist_type": "Regex"
+  },
+  "KeepConfigByName": {
+   "description": "Files with these exact names are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Code/GenericConfig/KeepConfigByName.toml",
+   "triage": "Red",
+   "word_list": [
+    "\\.htpasswd",
+    "accounts\\.v4"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepCyberArkByExtension": {
+   "description": "Files with these extensions are QUITE interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/PAMAndPwVault/RelayCyberArkByExtension.toml",
+   "triage": "Red",
+   "word_list": [
+    "\\.cred",
+    "\\.pass"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepCyberArkConfigsByName": {
+   "description": "Files with these exact names are very very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/PAMAndPwVault/KeepCyberArkConfigsByName.toml",
+   "triage": "Black",
+   "word_list": [
+    "Psmapp\\.cred",
+    "psmgw\\.cred",
+    "backup\\.key",
+    "MasterReplicationUser\\.pass",
+    "RecPrv\\.key",
+    "ReplicationUser\\.pass",
+    "Server\\.key",
+    "VaultEmergency\\.pass",
+    "VaultUser\\.pass",
+    "Vault\\.ini",
+    "PADR\\.ini",
+    "PARAgent\\.ini",
+    "CACPMScanner\\.exe\\.config",
+    "PVConfiguration\\.xml"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepDatabaseByExtension": {
+   "description": "Files with these extensions are a little interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/Databases/KeepDatabaseByExtension.toml",
+   "triage": "Yellow",
+   "word_list": [
+    "\\.mdf",
+    "\\.sdf",
+    "\\.sqldump",
+    "\\.bak"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepDbConnStringPw": {
+   "description": "Files with contents matching these regexen are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileContentAsString",
+   "relay_targets": [],
+   "scope": "ContentsEnumeration",
+   "source": "FileRules/Keep/Code/KeepDbConnStringPw.toml",
+   "triage": "Yellow",
+   "word_list": [
+    "connectionstring.{1,200}passw"
+   ],
+   "wordlist_type": "Regex"
+  },
+  "KeepDbMgtConfigByName": {
+   "description": "Files with these exact names are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/UserFiles/DBMgmt/KeepDbMgtConfigByName.toml",
+   "triage": "Red",
+   "word_list": [
+    "SqlStudio\\.bin",
+    "\\.mysql_history",
+    "\\.psql_history",
+    "\\.pgpass",
+    "\\.dbeaver-data-sources\\.xml",
+    "credentials-config\\.json",
+    "dbvis\\.xml",
+    "robomongo\\.json"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepDefenderConfigByName": {
+   "description": "Files containing Defender Configs are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/DeploymentAutomation/KeepDefenderConfigByName.toml",
+   "triage": "Yellow",
+   "word_list": [
+    "SensorConfiguration.json",
+    "mdatp_managed.json"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepDeployImageByExtension": {
+   "description": "Files with these extensions are a little interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/DeploymentAutomation/KeepDeployImageByExtension.toml",
+   "triage": "Yellow",
+   "word_list": [
+    "\\.wim",
+    "\\.ova",
+    "\\.ovf"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepDollarShares": {
+   "description": "Notifies the user that they can read C$ or ADMIN$ or something fun/noisy, but doesn't actually scan inside it.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "ShareName",
+   "relay_targets": [],
+   "scope": "ShareEnumeration",
+   "source": "ShareRules/Keep/KeepDollarShares.toml",
+   "triage": "Black",
+   "word_list": [
+    "\\\\C\\$",
+    "\\\\ADMIN\\$"
+   ],
+   "wordlist_type": "EndsWith"
+  },
+  "KeepDomainJoinCredsByName": {
+   "description": "Files containing Domain Join Credes are quite interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/DeploymentAutomation/KeepDomainJoinCredsByName.toml",
+   "triage": "Yellow",
+   "word_list": [
+    "customsettings.ini"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepDomainJoinCredsByPath": {
+   "description": "Files with a path containing these strings are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FilePath",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/DeploymentAutomation/KeepDomainJoinCredsByPath.toml",
+   "triage": "Red",
+   "word_list": [
+    "control\\\\customsettings.ini"
+   ],
+   "wordlist_type": "Contains"
+  },
+  "KeepFFRegexRed": {
+   "description": "Files with contents matching these regexes are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileContentAsString",
+   "relay_targets": [],
+   "scope": "ContentsEnumeration",
+   "source": "FileRules/Keep/UserFiles/BrowserCreds/KeepFfLoginsJsonRelay.toml",
+   "triage": "Red",
+   "word_list": [
+    "\"encryptedPassword\":\"[A-Za-z0-9+/=]+\""
+   ],
+   "wordlist_type": "Regex"
+  },
+  "KeepFfLoginsJsonRelay": {
+   "description": "Files with these extensions will be searched for Firefox/Thunderbird backups related strings.",
+   "match_action": "Relay",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [
+    "KeepFFRegexRed"
+   ],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/UserFiles/BrowserCreds/KeepFfLoginsJsonRelay.toml",
+   "triage": "Green",
+   "word_list": [
+    "logins\\.json"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepFtpClientConfigConfigByName": {
+   "description": "Files with these exact names are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/UserFiles/RemoteAccess/KeepFtpClientByName.toml",
+   "triage": "Red",
+   "word_list": [
+    "recentservers\\.xml",
+    "sftp-config\\.json"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepFtpServerConfigByName": {
+   "description": "Files with these exact names are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/FTPServers/KeepFtpServerConfigByName.toml",
+   "triage": "Red",
+   "word_list": [
+    "proftpdpasswd",
+    "filezilla\\.xml"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepGitCredsByName": {
+   "description": "Files with these exact names are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/UserFiles/DotFiles/KeepGitCredsByName.toml",
+   "triage": "Red",
+   "word_list": [
+    "\\.git-credentials"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepInfraAsCodeByExtension": {
+   "description": "Files with these extensions are very very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/InfraAsCode/KeepInfraAsCodeConfigByExtension.toml",
+   "triage": "Red",
+   "word_list": [
+    "\\.cscfg",
+    "\\.ucs",
+    "\\.tfvars"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepInlinePrivateKey": {
+   "description": "Files with contents matching these regexen are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileContentAsString",
+   "relay_targets": [],
+   "scope": "ContentsEnumeration",
+   "source": "FileRules/Keep/Code/KeepInlinePrivateKey.toml",
+   "triage": "Red",
+   "word_list": [
+    "-----BEGIN( RSA| OPENSSH| DSA| EC| PGP)? PRIVATE KEY( BLOCK)?-----"
+   ],
+   "wordlist_type": "Regex"
+  },
+  "KeepJavaDbConnStrings": {
+   "description": "Files with contents matching these regexen are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileContentAsString",
+   "relay_targets": [],
+   "scope": "ContentsEnumeration",
+   "source": "FileRules/Keep/Code/Java/KeepJavaDbConnStrings.toml",
+   "triage": "Red",
+   "word_list": [
+    "\\.getConnection\\(\\\"jdbc\\:",
+    "passwo?r?d\\s*=\\s*[\\'\\\"][^\\'\\\"]...."
+   ],
+   "wordlist_type": "Regex"
+  },
+  "KeepJenkinsByName": {
+   "description": "Files with these exact names are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/CiCdStuff/KeepJenkinsByName.toml",
+   "triage": "Red",
+   "word_list": [
+    "jenkins\\.plugins\\.publish_over_ssh\\.BapSshPublisherPlugin\\.xml",
+    "credentials\\.xml"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepKerberosCredentialsByExtension": {
+   "description": "Files with these extensions are interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/NixKerberos/KeepKerberosCredentialsByExtension.toml",
+   "triage": "Yellow",
+   "word_list": [
+    "\\.keytab",
+    "\\.CCACHE"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepKerberosCredentialsByName": {
+   "description": "Files with these names are interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/NixKerberos/KeepKerberosCredentialsByName.toml",
+   "triage": "Yellow",
+   "word_list": [
+    "krb5cc_.*"
+   ],
+   "wordlist_type": "Regex"
+  },
+  "KeepMemDumpByExtension": {
+   "description": "Files with these extensions are a little interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/MemDumps/KeepMemDumpByExtension.toml",
+   "triage": "Red",
+   "word_list": [
+    "\\.dmp"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepMemDumpByName": {
+   "description": "Files with these exact names are very very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/MemDumps/KeepMemDumpByName.toml",
+   "triage": "Black",
+   "word_list": [
+    "MEMORY\\.DMP",
+    "hiberfil\\.sys",
+    "lsass\\.dmp",
+    "lsass\\.exe\\.dmp"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepNameContainsGreen": {
+   "description": "A description of what a rule does.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/BusinessDocs/ByPartialName/KeepFilenameContainsPamOrPwdVault.toml",
+   "triage": "Green",
+   "word_list": [
+    "passw",
+    "secret",
+    "credential",
+    "thycotic",
+    "cyberark"
+   ],
+   "wordlist_type": "Contains"
+  },
+  "KeepNetConfigCreds": {
+   "description": "A description of what a rule does.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileContentAsString",
+   "relay_targets": [],
+   "scope": "ContentsEnumeration",
+   "source": "FileRules/Keep/Infrastructure/NetworkDevice/KeepNetConfigCreds.toml",
+   "triage": "Red",
+   "word_list": [
+    "NVRAM config last updated",
+    "enable password \\.",
+    "simple-bind authenticated encrypt",
+    "pac key [0-7] ",
+    "snmp-server community\\s.+\\sRW"
+   ],
+   "wordlist_type": "Regex"
+  },
+  "KeepNetConfigFileByName": {
+   "description": "Files with these exact names are very very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/NetworkDevice/KeepNetConfigFileByName.toml",
+   "triage": "Black",
+   "word_list": [
+    "running-config\\.cfg",
+    "startup-config\\.cfg",
+    "running-config",
+    "startup-config"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepNixLocalHashesByName": {
+   "description": "Files with these exact names are very very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/NixLocalHashes/KeepNixLocalHashesByName.toml",
+   "triage": "Black",
+   "word_list": [
+    "shadow",
+    "pwd\\.db",
+    "passwd"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepPSHistoryByName": {
+   "description": "Files with these exact names will be searched for PowerShell related strings.",
+   "match_action": "Relay",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [
+    "KeepPsCredentials",
+    "KeepCmdCredentials",
+    "KeepAwsKeysInCode",
+    "KeepInlinePrivateKey",
+    "KeepPassOrKeyInCode",
+    "KeepSlackTokensInCode",
+    "KeepSqlAccountCreation",
+    "KeepDbConnStringPw"
+   ],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Code/PowerShell/KeepPsByName.toml",
+   "triage": "Green",
+   "word_list": [
+    "ConsoleHost_history\\.txt",
+    "Visual Studio Code Host_history\\.txt"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepPassMgrsByExtension": {
+   "description": "Files with these extensions are very very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/UserFiles/PassMgrs/KeepPassMgrsByExtension.toml",
+   "triage": "Black",
+   "word_list": [
+    "\\.kdbx",
+    "\\.kdb",
+    "\\.psafe3",
+    "\\.kwallet",
+    "\\.keychain",
+    "\\.agilekeychain",
+    "\\.cred"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepPassOrKeyInCode": {
+   "description": "Files with contents matching these regexen are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileContentAsString",
+   "relay_targets": [],
+   "scope": "ContentsEnumeration",
+   "source": "FileRules/Keep/Code/KeepPassOrKeyInCode.toml",
+   "triage": "Red",
+   "word_list": [
+    "passw?o?r?d\\s*=\\s*[\\'\\\"][^\\'\\\"]....",
+    "api[Kk]ey\\s*=\\s*[\\'\\\"][^\\'\\\"]....",
+    "passw?o?r?d?>\\s*[^\\s<]+\\s*<",
+    "passw?o?r?d?>.{3,2000}</pass",
+    "[\\s]+-passw?o?r?d?",
+    "api[kK]ey>\\s*[^\\s<]+\\s*<",
+    "[_\\-\\.]oauth\\s*=\\s*[\\'\\\"][^\\'\\\"]....",
+    "client_secret\\s*=*\\s*",
+    "<ExtendedMatchKey>ClientAuth",
+    "GIUserPassword"
+   ],
+   "wordlist_type": "Regex"
+  },
+  "KeepPasswordFilesByName": {
+   "description": "Files with these exact names are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/UserFiles/PassMgrs/KeepPasswordFilesByName.toml",
+   "triage": "Red",
+   "word_list": [
+    "passwords\\.txt",
+    "pass\\.txt",
+    "accounts\\.txt",
+    "passwords\\.doc",
+    "pass\\.doc",
+    "accounts\\.doc",
+    "passwords\\.xls",
+    "pass\\.xls",
+    "accounts\\.xls",
+    "passwords\\.docx",
+    "pass\\.docx",
+    "accounts\\.docx",
+    "passwords\\.xlsx",
+    "pass\\.xlsx",
+    "accounts\\.xlsx",
+    "secrets\\.txt",
+    "secrets\\.doc",
+    "secrets\\.xls",
+    "secrets\\.docx",
+    "BitlockerLAPSPasswords\\.csv",
+    "secrets\\.xlsx"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepPcapByExtension": {
+   "description": "Files with these extensions are a little interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/PacketCapture/KeepPcapByExtension.toml",
+   "triage": "Yellow",
+   "word_list": [
+    "\\.pcap",
+    "\\.cap",
+    "\\.pcapng"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepPerlDbConnStrings": {
+   "description": "Files with contents matching these regexen are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileContentAsString",
+   "relay_targets": [],
+   "scope": "ContentsEnumeration",
+   "source": "FileRules/Keep/Code/Perl/KeepPerlDbConnStrings.toml",
+   "triage": "Red",
+   "word_list": [
+    "DBI\\-\\>connect\\("
+   ],
+   "wordlist_type": "Regex"
+  },
+  "KeepPhpByName": {
+   "description": "Files with these exact names are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Code/PHP/KeepPhpByName.toml",
+   "triage": "Red",
+   "word_list": [
+    "LocalSettings\\.php"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepPhpDbConnStrings": {
+   "description": "Files with contents matching these regexen are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileContentAsString",
+   "relay_targets": [],
+   "scope": "ContentsEnumeration",
+   "source": "FileRules/Keep/Code/PHP/KeepPhpDbConnStrings.toml",
+   "triage": "Red",
+   "word_list": [
+    "mysql_connect\\s*\\(.*\\$.*\\)",
+    "mysql_pconnect\\s*\\(.*\\$.*\\)",
+    "mysql_change_user\\s*\\(.*\\$.*\\)",
+    "pg_connect\\s*\\(.*\\$.*\\)",
+    "pg_pconnect\\s*\\(.*\\$.*\\)"
+   ],
+   "wordlist_type": "Regex"
+  },
+  "KeepPsCredentials": {
+   "description": "Files with contents matching these regexen are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileContentAsString",
+   "relay_targets": [],
+   "scope": "ContentsEnumeration",
+   "source": "FileRules/Keep/Code/PowerShell/KeepPsCredentials.toml",
+   "triage": "Red",
+   "word_list": [
+    "-SecureString",
+    "-AsPlainText",
+    "\\[Net.NetworkCredential\\]::new\\("
+   ],
+   "wordlist_type": "Regex"
+  },
+  "KeepPyDbConnStrings": {
+   "description": "Files with contents matching these regexen are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileContentAsString",
+   "relay_targets": [],
+   "scope": "ContentsEnumeration",
+   "source": "FileRules/Keep/Code/Python/KeepPyDbConnStrings.toml",
+   "triage": "Red",
+   "word_list": [
+    "mysql\\.connector\\.connect\\(",
+    "psycopg2\\.connect\\("
+   ],
+   "wordlist_type": "Regex"
+  },
+  "KeepRdpPasswords": {
+   "description": "Files with contents matching these regexen are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileContentAsString",
+   "relay_targets": [],
+   "scope": "ContentsEnumeration",
+   "source": "FileRules/Keep/UserFiles/RemoteAccess/KeepRdpPasswords.toml",
+   "triage": "Red",
+   "word_list": [
+    "password 51\\:b"
+   ],
+   "wordlist_type": "Regex"
+  },
+  "KeepRemoteAccessConfByExtension": {
+   "description": "Files with these extensions are a little interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/UserFiles/RemoteAccess/KeepRemoteAccessConfByExtension.toml",
+   "triage": "Yellow",
+   "word_list": [
+    "\\.rdg",
+    "\\.rtsz",
+    "\\.rtsx",
+    "\\.ovpn",
+    "\\.tvopt",
+    "\\.sdtid"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepRemoteAccessConfByName": {
+   "description": "Files with these exact names are very very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/UserFiles/RemoteAccess/KeepRemoteAccessConfByName.toml",
+   "triage": "Black",
+   "word_list": [
+    "mobaxterm\\.ini",
+    "mobaxterm backup\\.zip",
+    "confCons.xml"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepRubyByName": {
+   "description": "Files with these exact names are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Code/Ruby/KeepRubyByName.toml",
+   "triage": "Red",
+   "word_list": [
+    "database\\.yml",
+    "\\.secret_token\\.rb",
+    "knife\\.rb",
+    "carrierwave\\.rb",
+    "omniauth\\.rb"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepRubyDbConnStrings": {
+   "description": "Files with contents matching these regexen are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileContentAsString",
+   "relay_targets": [],
+   "scope": "ContentsEnumeration",
+   "source": "FileRules/Keep/Code/Ruby/KeepRubyDbConnStrings.toml",
+   "triage": "Red",
+   "word_list": [
+    "DBI\\.connect\\("
+   ],
+   "wordlist_type": "Regex"
+  },
+  "KeepS3UriPrefixInCode": {
+   "description": "Files with content matching an AWS S3 or Apache Hadoop S3A URI Prefix",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileContentAsString",
+   "relay_targets": [],
+   "scope": "ContentsEnumeration",
+   "source": "FileRules/Keep/Code/KeepS3UriPrefixInCode.toml",
+   "triage": "Yellow",
+   "word_list": [
+    "s3[a]?:\\/\\/[a-zA-Z0-9\\-\\+\\/]{2,16}"
+   ],
+   "wordlist_type": "Regex"
+  },
+  "KeepSCCMBootVarCredsByPath": {
+   "description": "Files with a path containing these strings are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FilePath",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/DeploymentAutomation/KeepSCCMBootVarCredsByPath.toml",
+   "triage": "Red",
+   "word_list": [
+    "REMINST\\\\SMSTemp\\\\.*\\.var",
+    "SMS\\\\data\\\\Variables.dat",
+    "SMS\\\\data\\\\Policy.xml"
+   ],
+   "wordlist_type": "Regex"
+  },
+  "KeepSCCMShares": {
+   "description": "Notifies the user that they can read SCCMContentLib$ so they can take CMLoot for a spin.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "ShareName",
+   "relay_targets": [],
+   "scope": "ShareEnumeration",
+   "source": "ShareRules/Keep/KeepSCCMShares.toml",
+   "triage": "Yellow",
+   "word_list": [
+    "\\\\SCCMContentLib\\$"
+   ],
+   "wordlist_type": "EndsWith"
+  },
+  "KeepSSHFilesByPath": {
+   "description": "Files with a path containing these strings are very very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FilePath",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/UserFiles/SSH/KeepSSHFilesByPath.toml",
+   "triage": "Black",
+   "word_list": [
+    "\\\\\\.ssh\\\\"
+   ],
+   "wordlist_type": "Contains"
+  },
+  "KeepSSHKeysByFileExtension": {
+   "description": "SSHKeys",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/UserFiles/SSH/KeepSSHKeysByFileExtension.toml",
+   "triage": "Black",
+   "word_list": [
+    "\\.ppk"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepSSHKeysByFileName": {
+   "description": "SSHKeys",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/UserFiles/SSH/KeepSSHFilesByFileName.toml",
+   "triage": "Black",
+   "word_list": [
+    "id_rsa",
+    "id_dsa",
+    "id_ecdsa",
+    "id_ed25519"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepShellHistoryByName": {
+   "description": "Files with these exact names are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/UserFiles/DotFiles/KeepShellHistoryByName.toml",
+   "triage": "Green",
+   "word_list": [
+    "\\.bash_history",
+    "\\.zsh_history",
+    "\\.sh_history",
+    "zhistory",
+    "\\.irb_history",
+    "ConsoleHost_History\\.txt"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepShellRcFilesByName": {
+   "description": "Files with these exact names are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/UserFiles/DotFiles/KeepShellRcFilesByName.toml",
+   "triage": "Green",
+   "word_list": [
+    "\\.netrc",
+    "_netrc",
+    "\\.exports",
+    "\\.functions",
+    "\\.extra",
+    "\\.npmrc",
+    "\\.env",
+    "\\.bashrc",
+    "\\.profile",
+    "\\.zshrc"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepSlackTokensInCode": {
+   "description": "Files with contents matching these regexen are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileContentAsString",
+   "relay_targets": [],
+   "scope": "ContentsEnumeration",
+   "source": "FileRules/Keep/Code/KeepSlackTokensInCode.toml",
+   "triage": "Red",
+   "word_list": [
+    "(xox[pboa]-[0-9]{12}-[0-9]{12}-[0-9]{12}-[a-z0-9]{32})",
+    "https://hooks.slack.com/services/T[a-zA-Z0-9_]{8}/B[a-zA-Z0-9_]{8}/[a-zA-Z0-9_]{24}"
+   ],
+   "wordlist_type": "Regex"
+  },
+  "KeepSqlAccountCreation": {
+   "description": "Files with contents matching these regexen are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileContentAsString",
+   "relay_targets": [],
+   "scope": "ContentsEnumeration",
+   "source": "FileRules/Keep/Code/KeepSqlAccountCreation.toml",
+   "triage": "Red",
+   "word_list": [
+    "CREATE (USER|LOGIN) .{0,200} (IDENTIFIED BY|WITH PASSWORD)"
+   ],
+   "wordlist_type": "Regex"
+  },
+  "KeepUnattendXmlRegexRed": {
+   "description": "Files with contents matching these regexen are very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileContentAsString",
+   "relay_targets": [],
+   "scope": "ContentsEnumeration",
+   "source": "FileRules/Keep/Infrastructure/DeploymentAutomation/KeepUnattendXmlRelay.toml",
+   "triage": "Red",
+   "word_list": [
+    "(?s)<AdministratorPassword>.{0,30}<Value>.*<\\/Value>",
+    "(?s)<AutoLogon>.{0,30}<Value>.*<\\/Value>"
+   ],
+   "wordlist_type": "Regex"
+  },
+  "KeepVMDisksByExtension": {
+   "description": "Virtual Machine Disks can contain sensitive data or credentials.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/VirtualMachines/KeepVMDisksByExtension.toml",
+   "triage": "Red",
+   "word_list": [
+    "\\.vmdk",
+    "\\.vdi",
+    "\\.vhd",
+    "\\.vhdx"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "KeepWinHashesByName": {
+   "description": "Files with these exact names are very very interesting.",
+   "match_action": "Snaffle",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/WinHashes/KeepWinHashesByName.toml",
+   "triage": "Black",
+   "word_list": [
+    "NTDS.DIT",
+    "SYSTEM",
+    "SAM",
+    "SECURITY"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "RelayCSharpByExtension": {
+   "description": "Files with these extensions will be searched for CSharp and ASP.NET related strings.",
+   "match_action": "Relay",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [
+    "KeepCSharpDbConnStringsYellow",
+    "KeepCSharpDbConnStringsRed",
+    "KeepCSharpViewstateKeys",
+    "KeepAwsKeysInCode",
+    "KeepInlinePrivateKey",
+    "KeepPassOrKeyInCode",
+    "KeepSlackTokensInCode",
+    "KeepSqlAccountCreation",
+    "KeepDbConnStringPw",
+    "KeepCSharpDbConnStringsRed",
+    "KeepCSharpDbConnStringsYellow"
+   ],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Code/CSharpAndASP/RelayCSharpByExtension.toml",
+   "triage": "Green",
+   "word_list": [
+    "\\.aspx",
+    "\\.ashx",
+    "\\.asmx",
+    "\\.asp",
+    "\\.cshtml",
+    "\\.cs",
+    "\\.ascx",
+    "\\.config"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "RelayCertByExtension": {
+   "description": "Files with these extensions will be parsed as x509 certificates to see if they have private keys.",
+   "match_action": "CheckForKeys",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/Certificates/RelayCertByExtension.toml",
+   "triage": "Red",
+   "word_list": [
+    "\\.pem",
+    "\\.der",
+    "\\.pfx",
+    "\\.pk12",
+    "\\.p12",
+    "\\.pkcs12"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "RelayCmdByExtension": {
+   "description": "Files with these extensions will be searched for cmd.exe/batch file related strings.",
+   "match_action": "Relay",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [
+    "KeepCmdCredentials",
+    "KeepAwsKeysInCode",
+    "KeepInlinePrivateKey",
+    "KeepPassOrKeyInCode",
+    "KeepSlackTokensInCode",
+    "KeepSqlAccountCreation"
+   ],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Code/Cmd/RelayCmdByExtension.toml",
+   "triage": "Green",
+   "word_list": [
+    "\\.bat",
+    "\\.cmd"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "RelayConfigByExtension": {
+   "description": "Files with these extensions will be subjected to a generic search for keys and such.",
+   "match_action": "Relay",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [
+    "KeepAwsKeysInCode",
+    "KeepInlinePrivateKey",
+    "KeepPassOrKeyInCode",
+    "KeepSlackTokensInCode",
+    "KeepSqlAccountCreation",
+    "KeepDbConnStringPw"
+   ],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Code/GenericConfig/RelayConfigByExtension.toml",
+   "triage": "Green",
+   "word_list": [
+    "\\.yaml",
+    "\\.yml",
+    "\\.toml",
+    "\\.xml",
+    "\\.json",
+    "\\.config",
+    "\\.ini",
+    "\\.inf",
+    "\\.cnf",
+    "\\.conf",
+    "\\.properties",
+    "\\.env",
+    "\\.dist",
+    "\\.txt",
+    "\\.sql",
+    "\\.log",
+    "\\.sqlite",
+    "\\.sqlite3",
+    "\\.fdb",
+    "\\.tfvars"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "RelayInfraConfigByExtension": {
+   "description": "Files with these extensions will be subjected to a generic search for keys and such.",
+   "match_action": "Relay",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [
+    "KeepNetConfigCreds"
+   ],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/RelayInfraConfigByExtension.toml",
+   "triage": "Green",
+   "word_list": [
+    "\\.xml",
+    "\\.json",
+    "\\.config",
+    "\\.ini",
+    "\\.inf",
+    "\\.cnf",
+    "\\.conf",
+    "\\.txt"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "RelayJavaByExtension": {
+   "description": "Files with these extensions will be searched for Java and ColdFusion related strings.",
+   "match_action": "Relay",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [
+    "KeepJavaDbConnStrings",
+    "KeepAwsKeysInCode",
+    "KeepInlinePrivateKey",
+    "KeepPassOrKeyInCode",
+    "KeepSlackTokensInCode",
+    "KeepSqlAccountCreation",
+    "KeepDbConnStringPw"
+   ],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Code/Java/RelayJavaByExtension.toml",
+   "triage": "Green",
+   "word_list": [
+    "\\.jsp",
+    "\\.do",
+    "\\.java",
+    "\\.cfm"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "RelayJsByExtension": {
+   "description": "Files with these extensions will be searched for JavaScript related strings.",
+   "match_action": "Relay",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [
+    "KeepAwsKeysInCode",
+    "KeepInlinePrivateKey",
+    "KeepPassOrKeyInCode",
+    "KeepSlackTokensInCode",
+    "KeepSqlAccountCreation",
+    "KeepDbConnStringPw"
+   ],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Code/JavaScript/RelayJsByExtension.toml",
+   "triage": "Green",
+   "word_list": [
+    "\\.js",
+    "\\.cjs",
+    "\\.mjs",
+    "\\.cs",
+    "\\.ts",
+    "\\.tsx",
+    "\\.ls",
+    "\\.es6",
+    "\\.es"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "RelayNetConfigByName": {
+   "description": "Files with these name patterns will be searched for Cisco bits.",
+   "match_action": "Relay",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [
+    "KeepNetConfigCreds"
+   ],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/NetworkDevice/RelayNetConfigByName.toml",
+   "triage": "Green",
+   "word_list": [
+    "cisco",
+    "router",
+    "firewall",
+    "switch"
+   ],
+   "wordlist_type": "Contains"
+  },
+  "RelayPerlByExtension": {
+   "description": "Files with these extensions will be searched for Perl related strings.",
+   "match_action": "Relay",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [
+    "KeepPerlDbConnStrings",
+    "KeepAwsKeysInCode",
+    "KeepInlinePrivateKey",
+    "KeepPassOrKeyInCode",
+    "KeepSlackTokensInCode",
+    "KeepSqlAccountCreation",
+    "KeepDbConnStringPw"
+   ],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Code/Perl/RelayPerlByExtension.toml",
+   "triage": "Green",
+   "word_list": [
+    "\\.pl"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "RelayPhpByExtension": {
+   "description": "Files with these extensions will be searched for php related strings.",
+   "match_action": "Relay",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [
+    "KeepPhpDbConnStrings",
+    "KeepAwsKeysInCode",
+    "KeepInlinePrivateKey",
+    "KeepPassOrKeyInCode",
+    "KeepSlackTokensInCode",
+    "KeepSqlAccountCreation",
+    "KeepDbConnStringPw"
+   ],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Code/PHP/RelayPhpByExtension.toml",
+   "triage": "Green",
+   "word_list": [
+    "\\.php",
+    "\\.phtml",
+    "\\.inc",
+    "\\.php3",
+    "\\.php5",
+    "\\.php7"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "RelayPsByExtension": {
+   "description": "Files with these extensions will be searched for PowerShell related strings.",
+   "match_action": "Relay",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [
+    "KeepPsCredentials",
+    "KeepCmdCredentials",
+    "KeepAwsKeysInCode",
+    "KeepInlinePrivateKey",
+    "KeepPassOrKeyInCode",
+    "KeepSlackTokensInCode",
+    "KeepSqlAccountCreation",
+    "KeepDbConnStringPw"
+   ],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Code/PowerShell/RelayPsByExtension.toml",
+   "triage": "Green",
+   "word_list": [
+    "\\.psd1",
+    "\\.psm1",
+    "\\.ps1"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "RelayPythonByExtension": {
+   "description": "Files with these extensions will be searched for python related strings.",
+   "match_action": "Relay",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [
+    "KeepPyDbConnStrings",
+    "KeepAwsKeysInCode",
+    "KeepInlinePrivateKey",
+    "KeepPassOrKeyInCode",
+    "KeepSlackTokensInCode",
+    "KeepSqlAccountCreation",
+    "KeepDbConnStringPw"
+   ],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Code/Python/RelayPythonByExtension.toml",
+   "triage": "Green",
+   "word_list": [
+    "\\.py"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "RelayRdpByExtension": {
+   "description": "Look inside .rdp files for actual values.",
+   "match_action": "Relay",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [
+    "KeepRdpPasswords"
+   ],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/UserFiles/RemoteAccess/RelayRdpByExtension.toml",
+   "triage": "Green",
+   "word_list": [
+    "\\.rdp"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "RelayRubyByExtension": {
+   "description": "Files with these extensions will be searched for Rubby related strings.",
+   "match_action": "Relay",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [
+    "KeepRubyDbConnStrings",
+    "KeepAwsKeysInCode",
+    "KeepInlinePrivateKey",
+    "KeepPassOrKeyInCode",
+    "KeepSlackTokensInCode",
+    "KeepSqlAccountCreation",
+    "KeepDbConnStringPw"
+   ],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Code/Ruby/RelayRubyByExtension.toml",
+   "triage": "Green",
+   "word_list": [
+    "\\.rb"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "RelayShellScriptByExtension": {
+   "description": "Files with these extensions will be searched for Bash related strings.",
+   "match_action": "Relay",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [
+    "KeepAwsKeysInCode",
+    "KeepInlinePrivateKey",
+    "KeepPassOrKeyInCode",
+    "KeepSlackTokensInCode",
+    "KeepSqlAccountCreation"
+   ],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Code/ShellScript/RelayShellScriptByExtension.toml",
+   "triage": "Green",
+   "word_list": [
+    "\\.netrc",
+    "\\.exports",
+    "\\.functions",
+    "\\.extra",
+    "\\.npmrc",
+    "\\.env",
+    "\\.bashrc",
+    "\\.profile",
+    "\\.zshrc",
+    "\\.bash_history",
+    "\\.zsh_history",
+    "\\.sh_history",
+    "zhistory",
+    "\\.irb_history"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "RelayUnattendXml": {
+   "description": "Look inside unattend.xml files for actual values.",
+   "match_action": "Relay",
+   "match_length": 0,
+   "match_location": "FileName",
+   "relay_targets": [
+    "KeepUnattendXmlRegexRed"
+   ],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Infrastructure/DeploymentAutomation/KeepUnattendXmlRelay.toml",
+   "triage": "Green",
+   "word_list": [
+    "unattend\\.xml",
+    "Autounattend\\.xml"
+   ],
+   "wordlist_type": "Exact"
+  },
+  "RelayVBScriptByExtension": {
+   "description": "Files with these extensions will be searched for cmd.exe/batch file related strings.",
+   "match_action": "Relay",
+   "match_length": 0,
+   "match_location": "FileExtension",
+   "relay_targets": [
+    "KeepCmdCredentials",
+    "KeepAwsKeysInCode",
+    "KeepInlinePrivateKey",
+    "KeepPassOrKeyInCode",
+    "KeepSlackTokensInCode",
+    "KeepSqlAccountCreation",
+    "KeepDbConnStringPw",
+    "KeepCSharpDbConnStringsRed",
+    "KeepCSharpDbConnStringsYellow"
+   ],
+   "scope": "FileEnumeration",
+   "source": "FileRules/Keep/Code/VBScript/RelayVBScriptByExtension.toml",
+   "triage": "Green",
+   "word_list": [
+    "\\.vbs",
+    "\\.vbe",
+    "\\.wsf",
+    "\\.wsc",
+    "\\.asp",
+    "\\.hta"
+   ],
+   "wordlist_type": "Exact"
+  }
+ }
+}

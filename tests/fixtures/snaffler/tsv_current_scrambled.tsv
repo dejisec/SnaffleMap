@@ -1,0 +1,106 @@
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:31Z	[Info]	Parsing args...
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:31Z	[Info]	Set timeout/update interval to 1 minutes.
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:31Z	[Debug]	Logging to file at C:\Temp\at\out.tsv
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:31Z	[Debug]	Requested verbosity level: debug
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:31Z	[Debug]	Enabled logging to stdout.
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:31Z	[Info]	Parsed args successfully.
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:31Z	[Debug]	Set verbosity level to debug.
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:31Z	[Info]	Invoking DFS Discovery because no ComputerTargets or PathTargets were specified
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:31Z	[Info]	Getting DFS paths from AD.
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:31Z	[Debug]	Starting DFS Enumeration.
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:31Z	[Info]	Found 0 DFS Shares in 0 namespaces.
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:31Z	[Debug]	Finished DFS Enumeration.
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:31Z	[Info]	Invoking full domain computer discovery.
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:31Z	[Info]	Getting computers from AD.
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:32Z	[Info]	Got 3 computers from AD.
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:32Z	[Info]	Starting to look for readable shares...
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:32Z	[Debug]	Included DC02.corp.local
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:32Z	[Debug]	Included DC01.corp.local
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:32Z	[Debug]	Included FS02.corp.local
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:32Z	[Info]	Created all sharefinder tasks.
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:32Z	[Debug]	Share discovered: \\DC02.corp.local\ADMIN$
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:32Z	[Debug]	Share discovered: \\DC02.corp.local\C$
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:32Z	[Debug]	Share discovered: \\DC02.corp.local\NETLOGON
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:32Z	[Share]	Green	\\DC02.corp.local\NETLOGON	R
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:32Z	[Debug]	Share discovered: \\DC02.corp.local\SYSVOL
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:32Z	[Share]	Green	\\DC02.corp.local\SYSVOL	R
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:32Z	[File]	Red	KeepPassOrKeyInCode	R			passw?o?r?d\s*=\s*[\'\"][^\'\"]....	528	2019-04-11 09:12:44Z	\\DC02.corp.local\SYSVOL\corp.local\Policies\{31B2F340-016D-11D2-945F-00C04FB984F9}\Machine\Preferences\Groups\Groups.xml		-8B1A-D9BDE98BA1D1}"\ name="Administrator\ \(built-in\)"\ image="2"\ changed="2019-04-11\ 09:12:44"\ uid="\{A1B2C3D4-0E5F-4A6B-8C7D-9E0F1A2B3C4D}"><Properties\ action="U"\ newName=""\ fullName=""\ description=""\ cpassword="j1Uyj3Vx8TY9LtLZil2uAuZkFQA/4latT76ZwgdHdhw"\ changeLogon="0"\ noChange="1"\ neverExpires="1"\ acctDisabled="0"\ subAuthority="RID_ADMIN"\ userName="Administrator\ \(built-in\)"/></User>\r\n</Groups>
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:45Z	[Debug]	Share discovered: \\DC01.corp.local\ADMIN$
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:45Z	[Debug]	Share discovered: \\DC01.corp.local\C$
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:45Z	[Debug]	Share discovered: \\DC01.corp.local\NETLOGON
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:15:45Z	[Debug]	Share discovered: \\DC01.corp.local\SYSVOL
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:16:31Z	[Info]	Status Update: 
+ShareFinder Tasks Completed: 0
+ShareFinder Tasks Remaining: 3
+ShareFinder Tasks Running: 3
+TreeWalker Tasks Completed: 6
+TreeWalker Tasks Remaining: 2
+TreeWalker Tasks Running: 2
+FileScanner Tasks Completed: 0
+FileScanner Tasks Remaining: 1
+FileScanner Tasks Running: 1
+144,2MB RAM in use.
+
+Insufficient FileScanner queue size, rebalancing workload.
+Max ShareFinder Threads: 20
+Max TreeWalker Threads: 21
+Max FileScanner Threads: 19
+Running for 00:01:00.0156250 and we ain't done yet...
+
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:16:31Z	[Debug]	Share discovered: \\FS02.corp.local\ADMIN$
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:16:31Z	[Share]	Black	\\FS02.corp.local\ADMIN$	
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:16:31Z	[Share]	Green	\\FS02.corp.local\ADMIN$	R
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:16:31Z	[Debug]	Share discovered: \\FS02.corp.local\C$
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:16:31Z	[Share]	Black	\\FS02.corp.local\C$	
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:16:31Z	[Share]	Green	\\FS02.corp.local\C$	R
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:16:31Z	[Debug]	Share discovered: \\FS02.corp.local\Projekte
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:16:31Z	[Share]	Green	\\FS02.corp.local\Projekte	R
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:16:31Z	[File]	Red	KeepPsCredentials	R			-SecureString	229	2026-10-02 07:48:00Z	\\FS02.corp.local\Projekte\Migration\migrate.ps1		# Migration Fileserver alt -> neu\n$pw = ConvertTo-SecureString "Herbst2026!" -AsPlainText -Force\n$cred = New-Object PSCredential("CORP\svc_migration", $pw)\nrobocopy \\FS-ALT\Projekte \\FS02.corp.local\Projekte /MIR /R:1 /W:1\n
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:16:31Z	[File]	Red	KeepCmdCredentials	R			net use .{0,300} /user:	87	2026-10-02 07:52:30Z	\\FS02.corp.local\Projekte\Migration\laufwerke.bat		@echo off\nnet use P: \\FS02.corp.local\Projekte /user:CORP\svc_migration Herbst2026!\n
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:16:32Z	[File]	Green	KeepNameContainsGreen	R			passw	412	2024-02-01 10:00:00Z	\\FS02.corp.local\Projekte\Vorlagen\{Kunde}\passwort.txt		passwort.txt
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:16:32Z	[File]	Red	RelayCertByExtension	R				2611	2025-05-20 12:00:00Z	\\FS02.corp.local\Projekte\Zertifikate\vpn-gateway.p12		HasPassword,LookNearbyFor.txtFiles
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:16:33Z	[File]	Green	KeepNameContainsGreen	R			passw	3072	2026-06-06 06:06:06Z	\\FS02.corp.local\Projekte\IT\BitlockerLAPSPasswords.csv		BitlockerLAPSPasswords.csv
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:16:33Z	[File]	Red	KeepPasswordFilesByName	R			^BitlockerLAPSPasswords\.csv$	3072	2026-06-06 06:06:06Z	\\FS02.corp.local\Projekte\IT\BitlockerLAPSPasswords.csv		BitlockerLAPSPasswords.csv
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:16:34Z	[File]	Black	KeepPassMgrsByExtension	R			^\.kdbx$	1536	2026-11-30 16:01:02Z	\\FS02.corp.local\Projekte\IT\KeePass\Team.kdbx		.kdbx
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:16:34Z	[Debug]	Share discovered: \\FS02.corp.local\Scans
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:16:34Z	[Share]	Green	\\FS02.corp.local\Scans	R
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:17:31Z	[Info]	Status Update: 
+ShareFinder Tasks Completed: 2
+ShareFinder Tasks Remaining: 1
+ShareFinder Tasks Running: 1
+TreeWalker Tasks Completed: 17
+TreeWalker Tasks Remaining: 1
+TreeWalker Tasks Running: 1
+FileScanner Tasks Completed: 6
+FileScanner Tasks Remaining: 1
+FileScanner Tasks Running: 1
+178,8MB RAM in use.
+
+ShareScanner queue finished, rebalancing workload.
+Insufficient FileScanner queue size, rebalancing workload.
+Max ShareFinder Threads: 0
+Max TreeWalker Threads: 22
+Max FileScanner Threads: 38
+Running for 00:02:00.0156250 and we ain't done yet...
+
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:17:31Z	[Info]	Status Update: 
+ShareFinder Tasks Completed: 3
+ShareFinder Tasks Remaining: 0
+ShareFinder Tasks Running: 0
+TreeWalker Tasks Completed: 18
+TreeWalker Tasks Remaining: 0
+TreeWalker Tasks Running: 0
+FileScanner Tasks Completed: 7
+FileScanner Tasks Remaining: 0
+FileScanner Tasks Running: 0
+178,8MB RAM in use.
+
+Insufficient FileScanner queue size, rebalancing workload.
+Max ShareFinder Threads: 0
+Max TreeWalker Threads: 23
+Max FileScanner Threads: 37
+Running for 00:02:00.0176250 and we ain't done yet...
+
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:17:31Z	[Info]	Finished at 01.12.2026 09:17:31
+[CORP\mfischer@WS-BER-117]	2026-12-01 08:17:31Z	[Info]	Scan took 00:02:00.0196250
+Done.

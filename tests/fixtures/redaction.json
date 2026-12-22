@@ -1,0 +1,449 @@
+{
+ "corpus": [
+  {
+   "rule": "KeepPsCredentials",
+   "name": "deploy.ps1",
+   "content": "$pw = ConvertTo-SecureString 'Xq9#mLp2$Wz!' -AsPlainText -Force",
+   "shape": "escaped",
+   "pattern": null,
+   "secrets": [
+    "Xq9#mLp2$Wz!"
+   ],
+   "kept": "-AsPlainText"
+  },
+  {
+   "rule": "KeepPsCredentials",
+   "name": "creds.ps1",
+   "content": "$u = 'CORP\\svc'\n$pw = ConvertTo-SecureString \"Kd8%nVb3^Rf6\" -AsPlainText -Force\n",
+   "shape": "tsv",
+   "pattern": null,
+   "secrets": [
+    "Kd8%nVb3^Rf6"
+   ],
+   "kept": "-AsPlainText"
+  },
+  {
+   "rule": "KeepPsCredentials",
+   "name": "backup.ps1",
+   "content": "$BackupPass = 'G0ldenEr4!City'\nCopy-Item $src $dst",
+   "shape": "escaped",
+   "pattern": "Pass",
+   "secrets": [
+    "G0ldenEr4!City"
+   ],
+   "kept": "Copy-Item"
+  },
+  {
+   "rule": "KeepPassOrKeyInCode",
+   "name": "Groups.xml",
+   "content": "<Properties action=\"U\" newName=\"\" cpassword=\"j1Uyj3Vx8TY9LtLZil2uAuZkFQA/4latT76ZwgdHdhw\" userName=\"Administrator (built-in)\"/>",
+   "shape": "escaped",
+   "pattern": null,
+   "secrets": [
+    "j1Uyj3Vx8TY9LtLZil2uAuZkFQA/4latT76ZwgdHdhw"
+   ],
+   "kept": "userName"
+  },
+  {
+   "rule": "KeepDbConnStringPw",
+   "name": "web.config",
+   "content": "<add name=\"App\" connectionString=\"Data Source=sql01;Initial Catalog=App;User ID=svc_app;Password=Pl4net$Rings9;\" />",
+   "shape": "escaped",
+   "pattern": null,
+   "secrets": [
+    "Pl4net$Rings9"
+   ],
+   "kept": "Initial"
+  },
+  {
+   "rule": "KeepUnattendXmlRegexRed",
+   "name": "unattend.xml",
+   "content": "<AutoLogon>\n  <Password>\n    <Value>VwBpAG4AdAAzAHIAIQBTAHUAbgAyADAAMgA1AFAAYQBzAHMAdwBvAHIAZAA=</Value>\n    <PlainText>false</PlainText>\n  </Password>",
+   "shape": "escaped",
+   "pattern": null,
+   "secrets": [
+    "VwBpAG4AdAAzAHIAIQBTAHUAbgAyADAAMgA1AFAAYQBzAHMAdwBvAHIAZAA="
+   ],
+   "kept": "PlainText"
+  },
+  {
+   "rule": "KeepInlinePrivateKey",
+   "name": "deploy.key",
+   "content": "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEAu3Jq9vXc0Lw7Rk2pZ8yNq4mTf6sHd1GjX5aKe0bVr2Qw9LcYt3\nPz8nM4kR7dWq2Xv5sJ1hFb6yTg0oLc3eNa9uKi7mQw4ZrS2pVx8Jd5HfLb1tGk6Yn0\n-----END RSA PRIVATE KEY-----",
+   "shape": "escaped",
+   "pattern": null,
+   "secrets": [
+    "MIIEowIBAAKCAQEAu3Jq9vXc0Lw7Rk2pZ8yNq4mTf6sHd1GjX5aKe0bVr2Qw9LcYt3",
+    "Pz8nM4kR7dWq2Xv5sJ1hFb6yTg0oLc3eNa9uKi7mQw4ZrS2pVx8Jd5HfLb1tGk6Yn0"
+   ],
+   "kept": "BEGIN"
+  },
+  {
+   "rule": "KeepCmdCredentials",
+   "name": "mkuser.bat",
+   "content": "@echo off\nnet user backupadm Qz7!vRt2pLm /add\n",
+   "shape": "tsv",
+   "pattern": null,
+   "secrets": [
+    "Qz7!vRt2pLm"
+   ],
+   "kept": "backupadm"
+  },
+  {
+   "rule": "KeepCmdCredentials",
+   "name": "map.cmd",
+   "content": "net use P: \\\\fs01\\Projects /user:CORP\\svc_map Tr4mline7Lx\nexit /b 0\n",
+   "shape": "tsv",
+   "pattern": null,
+   "secrets": [
+    "Tr4mline7Lx"
+   ],
+   "kept": "svc_map"
+  },
+  {
+   "rule": "KeepSqlAccountCreation",
+   "name": "setup.sql",
+   "content": "CREATE LOGIN app_rw WITH PASSWORD = 'Plum!Tree47', CHECK_POLICY=OFF",
+   "shape": "escaped",
+   "pattern": null,
+   "secrets": [
+    "Plum!Tree47"
+   ],
+   "kept": "app_rw"
+  },
+  {
+   "rule": "KeepPsCredentials",
+   "name": "publish.ps1",
+   "content": "$uri = \"https://deploy:Gh7kLmN2pQr@nexus.corp.local/repo\"\n$cred = ConvertTo-SecureString $x -AsPlainText",
+   "shape": "escaped",
+   "pattern": null,
+   "secrets": [
+    "Gh7kLmN2pQr"
+   ],
+   "kept": "nexus.corp.local"
+  },
+  {
+   "rule": "KeepCmdCredentials",
+   "name": "dump.sh",
+   "content": "#!/bin/sh\nmysqldump -u root -pH4rdC0d3dPw appdb > /backup/app.sql\n",
+   "shape": "json",
+   "pattern": "mysqldump",
+   "secrets": [
+    "H4rdC0d3dPw"
+   ],
+   "kept": "appdb"
+  },
+  {
+   "rule": "KeepNetConfigCreds",
+   "name": "core-sw01.cfg",
+   "content": "snmp-server community Bl4ckT0wer RW 10\nline vty 0 4",
+   "shape": "escaped",
+   "pattern": null,
+   "secrets": [
+    "Bl4ckT0wer"
+   ],
+   "kept": "line vty"
+  },
+  {
+   "rule": "KeepAwsKeysInCode",
+   "name": "credentials",
+   "content": "[default]\naws_access_key_id = AKIAUJZDEGXDNCF32EPF\naws_secret_access_key = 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",
+   "shape": "escaped",
+   "pattern": null,
+   "secrets": [
+    "AKIAUJZDEGXDNCF32EPF",
+    "2hpChYgCfrL1spNxnyVmihA+2O76UMFxFkM+R5Kj"
+   ],
+   "kept": "[default]"
+  },
+  {
+   "rule": "KeepPassOrKeyInCode",
+   "name": "settings.json",
+   "content": "{\"service\": \"billing\", \"apiKey\": \"sk_live_51HxQz8Kd9mPqRt\"}",
+   "shape": "json",
+   "pattern": null,
+   "secrets": [
+    "sk_live_51HxQz8Kd9mPqRt"
+   ],
+   "kept": "\"service\""
+  }
+ ],
+ "leaks": [
+  {
+   "rule": "KeepPsCredentials",
+   "name": "a.ps1",
+   "content": "$pw = 'PwVarSecret77'\n$s = Read-Host | ConvertTo-SecureString -AsPlainText -Force\n",
+   "secret": "PwVarSecret77"
+  },
+  {
+   "rule": "KeepPsCredentials",
+   "name": "a.ps1",
+   "content": "$adminPw = \"AdminPwSecret5\"\n$s = Read-Host | ConvertTo-SecureString -AsPlainText -Force\n",
+   "secret": "AdminPwSecret5"
+  },
+  {
+   "rule": "KeepPsCredentials",
+   "name": "a.ps1",
+   "content": "<property name=\"password\" value=\"PropSecret31\"/>\n$s = Read-Host | ConvertTo-SecureString -AsPlainText -Force\n",
+   "secret": "PropSecret31"
+  },
+  {
+   "rule": "KeepPsCredentials",
+   "name": "a.ps1",
+   "content": "<entry key=\"password\">EntrySecret42</entry>\n$s = Read-Host | ConvertTo-SecureString -AsPlainText -Force\n",
+   "secret": "EntrySecret42"
+  },
+  {
+   "rule": "KeepPsCredentials",
+   "name": "a.ps1",
+   "content": "<DTS:Property DTS:Name=\"Password\">DtsSecret19</DTS:Property>\n$s = Read-Host | ConvertTo-SecureString -AsPlainText -Force\n",
+   "secret": "DtsSecret19"
+  },
+  {
+   "rule": "KeepPsCredentials",
+   "name": "a.ps1",
+   "content": "{\"name\":\"admin_password\",\"value\":\"JsonNvSecret8\"}\n$s = Read-Host | ConvertTo-SecureString -AsPlainText -Force\n",
+   "secret": "JsonNvSecret8"
+  },
+  {
+   "rule": "KeepPsCredentials",
+   "name": "a.ps1",
+   "content": "define( 'DB_PASSWORD', 'PhpSecret22' );\n$s = Read-Host | ConvertTo-SecureString -AsPlainText -Force\n",
+   "secret": "PhpSecret22"
+  },
+  {
+   "rule": "KeepPsCredentials",
+   "name": "a.ps1",
+   "content": "DefaultPassword    REG_SZ    RegSecret18\n$s = Read-Host | ConvertTo-SecureString -AsPlainText -Force\n",
+   "secret": "RegSecret18"
+  },
+  {
+   "rule": "KeepPsCredentials",
+   "name": "a.ps1",
+   "content": "curl -u admin:CurlSecret99 https://h/x\n$s = Read-Host | ConvertTo-SecureString -AsPlainText -Force\n",
+   "secret": "CurlSecret99"
+  },
+  {
+   "rule": "KeepPsCredentials",
+   "name": "a.ps1",
+   "content": "sshpass -p'SshpassSecret21' ssh h\n$s = Read-Host | ConvertTo-SecureString -AsPlainText -Force\n",
+   "secret": "SshpassSecret21"
+  },
+  {
+   "rule": "KeepPsCredentials",
+   "name": "a.ps1",
+   "content": "user svc_ftp FtpSecret15\n$s = Read-Host | ConvertTo-SecureString -AsPlainText -Force\n",
+   "secret": "FtpSecret15"
+  },
+  {
+   "rule": "KeepPsCredentials",
+   "name": "a.ps1",
+   "content": "admin:HtpasswdSecret23\n$s = Read-Host | ConvertTo-SecureString -AsPlainText -Force\n",
+   "secret": "HtpasswdSecret23"
+  },
+  {
+   "rule": "KeepPsCredentials",
+   "name": "a.ps1",
+   "content": "# the admin password is ProseSecret22\n$s = Read-Host | ConvertTo-SecureString -AsPlainText -Force\n",
+   "secret": "ProseSecret22"
+  },
+  {
+   "rule": "KeepPsCredentials",
+   "name": "a.ps1",
+   "content": "$sec = \"PsPipeSecret8\" | ConvertTo-SecureString -AsPlainText",
+   "secret": "PsPipeSecret8"
+  },
+  {
+   "rule": "KeepNetConfigCreds",
+   "name": "r1.cfg",
+   "content": "tacacs-server host 10.0.0.5\npac key 0 PacSecret18\nend",
+   "secret": "PacSecret18"
+  },
+  {
+   "rule": "KeepNetConfigCreds",
+   "name": "r1.cfg",
+   "content": "! NVRAM config last updated\nenable password cisco123secret\nend",
+   "secret": "cisco123secret"
+  },
+  {
+   "rule": "KeepNetConfigCreds",
+   "name": "r1.cfg",
+   "content": "! NVRAM config last updated\npac key 7 0822455D0A16\nend",
+   "secret": "0822455D0A16"
+  },
+  {
+   "rule": "KeepNetConfigCreds",
+   "name": "r1.cfg",
+   "content": "simple-bind authenticated encrypt cn=svc password Ld4pB1ndPw\nend",
+   "secret": "Ld4pB1ndPw"
+  },
+  {
+   "rule": "KeepNetConfigCreds",
+   "name": "r1.cfg",
+   "content": "! NVRAM config last updated\ntacacs-server key TacacsSecret4\nend",
+   "secret": "TacacsSecret4"
+  },
+  {
+   "rule": "KeepPhpDbConnStrings",
+   "name": "db.php",
+   "content": "$link = mysql_connect($host, 'root', 'PhpConnSecret4');",
+   "secret": "PhpConnSecret4"
+  },
+  {
+   "rule": "KeepPhpDbConnStrings",
+   "name": "db.php",
+   "content": "$l = mysql_connect($h, \"root\", \"PhpMysqlPw1!\");",
+   "secret": "PhpMysqlPw1!"
+  },
+  {
+   "rule": "KeepPyDbConnStrings",
+   "name": "db.py",
+   "content": "c = psycopg2.connect(\"db01\",\"app\",\"app\",\"PyConnSecret6\")",
+   "secret": "PyConnSecret6"
+  },
+  {
+   "rule": "KeepPhpDbConnStrings",
+   "name": "db.php",
+   "content": "<?php\n$a = mysql_connect($h1, 'u1', 'FirstPhpPw11');\n$b = mysql_connect($h2, 'u2', 'SecondPhpPw22');",
+   "secret": "FirstPhpPw11"
+  },
+  {
+   "rule": "KeepPhpDbConnStrings",
+   "name": "db.php",
+   "content": "<?php\n$a = mysql_connect($h1, 'u1', 'FirstPhpPw11');\n$b = mysql_connect($h2, 'u2', 'SecondPhpPw22');",
+   "secret": "SecondPhpPw22"
+  },
+  {
+   "rule": "KeepPyDbConnStrings",
+   "name": "db.py",
+   "content": "a = psycopg2.connect(\"db\",\"u\",\"u\",\"FirstPyPw11\")\nb = psycopg2.connect(\"db\",\"u\",\"u\",\"SecondPyPw22\")",
+   "secret": "FirstPyPw11"
+  },
+  {
+   "rule": "KeepPyDbConnStrings",
+   "name": "db.py",
+   "content": "a = psycopg2.connect(\"db\",\"u\",\"u\",\"FirstPyPw11\")\nb = psycopg2.connect(\"db\",\"u\",\"u\",\"SecondPyPw22\")",
+   "secret": "SecondPyPw22"
+  },
+  {
+   "rule": "KeepCmdCredentials",
+   "name": "setup.cmd",
+   "content": "c = psycopg2.connect(\"db01\",\"app\",\"app\",\"PyConnSecret6\")\nnet user bob B0bPassw0rd1\n$l = mysql_connect($h, \"root\", \"PhpMysqlPw1!\");",
+   "secret": "PyConnSecret6"
+  },
+  {
+   "rule": "KeepCmdCredentials",
+   "name": "setup.cmd",
+   "content": "c = psycopg2.connect(\"db01\",\"app\",\"app\",\"PyConnSecret6\")\nnet user bob B0bPassw0rd1\n$l = mysql_connect($h, \"root\", \"PhpMysqlPw1!\");",
+   "secret": "B0bPassw0rd1"
+  },
+  {
+   "rule": "KeepCmdCredentials",
+   "name": "setup.cmd",
+   "content": "c = psycopg2.connect(\"db01\",\"app\",\"app\",\"PyConnSecret6\")\nnet user bob B0bPassw0rd1\n$l = mysql_connect($h, \"root\", \"PhpMysqlPw1!\");",
+   "secret": "PhpMysqlPw1!"
+  }
+ ],
+ "text": [
+  {
+   "text": "<Password>Gr33n!Field</Password>",
+   "secret": "Gr33n!Field"
+  },
+  {
+   "text": "Password=Gr33n!Field;",
+   "secret": "Gr33n!Field"
+  },
+  {
+   "text": "schtasks /create /ru svc /rp Gr33n!Field /tn x",
+   "secret": "Gr33n!Field"
+  },
+  {
+   "text": "psexec \\\\h -u a -p Gr33n!Field cmd",
+   "secret": "Gr33n!Field"
+  },
+  {
+   "text": "cmdkey /add:h /user:a /pass:Gr33n!Field",
+   "secret": "Gr33n!Field"
+  },
+  {
+   "text": "[Net.NetworkCredential]::new('a', 'Gr33n!Field')",
+   "secret": "Gr33n!Field"
+  },
+  {
+   "text": "<add key=\"SmtpPassword\" value=\"Gr33n!Field\" />",
+   "secret": "Gr33n!Field"
+  },
+  {
+   "text": "enable secret 5 $1$mERr$hx5rVt7rPNoS4wqbXKX7m0",
+   "secret": "$1$mERr$hx5rVt7rPNoS4wqbXKX7m0"
+  },
+  {
+   "text": "machine h login bob password Gr33n!Field",
+   "secret": "Gr33n!Field"
+  },
+  {
+   "text": "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl",
+   "secret": "eyJhbGciOiJIUzI1NiJ9"
+  },
+  {
+   "text": "token: \"xoxb-123456789012-abcdefABCDEF\"",
+   "secret": "xoxb-123456789012-abcdefABCDEF"
+  },
+  {
+   "text": "validationKey=C50B3C89CB21F4F1422FF158A5B42D0E8DB8CB5C",
+   "secret": "C50B3C89CB21F4F1422FF158A5B42D0E8DB8CB5C"
+  },
+  {
+   "text": "PasswordCracked: a,b,HasPrivateKey",
+   "secret": "a,b"
+  },
+  {
+   "text": "$l = mysqli_connect('h', 'u', 'Gr33n!Field', 'db');",
+   "secret": "Gr33n!Field"
+  },
+  {
+   "text": "$db = new PDO($dsn, \"sa\", \"Gr33n!Field\");",
+   "secret": "Gr33n!Field"
+  },
+  {
+   "text": "DriverManager.getConnection(\"jdbc:mysql://h/db\", \"u\", \"Gr33n!Field\");",
+   "secret": "Gr33n!Field"
+  },
+  {
+   "text": "my $d = DBI->connect($dsn, \"u\", \"Gr33n!Field\", {});",
+   "secret": "Gr33n!Field"
+  },
+  {
+   "text": "c = pymysql.connect(\"h\", \"u\", \"Gr33n!Field\")",
+   "secret": "Gr33n!Field"
+  }
+ ],
+ "kept_code": [
+  {
+   "content": "$svcPass = ConvertTo-SecureString $plain -AsPlainText -Force",
+   "kept": "ConvertTo-SecureString $plain -AsPlainText"
+  },
+  {
+   "content": "$cred = Get-Credential -Message \"Log on\"",
+   "kept": "$cred = Get-Credential"
+  },
+  {
+   "content": "$cred = New-Object Management.Automation.PSCredential($u, $p)",
+   "kept": "PSCredential($u, $p)"
+  },
+  {
+   "content": "$pass = Read-Host -AsSecureString",
+   "kept": "$pass = Read-Host -AsSecureString"
+  }
+ ],
+ "untouched": [
+  "PasswordComplexity = 1",
+  "MinimumPasswordLength = 14",
+  "\"MaximumPasswordAge\": 42,",
+  "TokenLifetime=60",
+  "<settings pass=\"oobeSystem\">",
+  "<SID subAuthority=\"RID_ADMIN\"/>",
+  "Get-Content C:\\Windows\\System32\\drivers\\etc\\hosts",
+  "runas /user:admin cmd"
+ ]
+}

@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+.claude/
+.playwright-mcp/
+.vscode/
+.idea/
+.DS_Store
+
+# Never commit real Snaffler output
+*.snaffler.log
+
+# Often hidden by global ignore rules
+!scripts/
+!tests/fixtures/**/*.log

@@ -1,0 +1,139 @@
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:07Z [Info] Parsing args...
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:07Z [Degub] Logging to file at C:\Users\jdoe\Desktop\snaffler.log
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:07Z [Degub] Requested verbosity level: debug
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:07Z [Degub] Enabled logging to stdout.
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:07Z [Info] Parsed args successfully.
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:07Z [Degub] Set verbosity level to degub.
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:07Z [Info] Invoking DFS Discovery because no ComputerTargets or PathTargets were specified
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:07Z [Info] Getting DFS paths from AD.
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:07Z [Degub] Starting DFS Enumeration.
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:07Z [Info] Found 0 DFS Shares in 0 namespaces.
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:07Z [Degub] Finished DFS Enumeration.
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:07Z [Info] Invoking full domain computer discovery.
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:07Z [Info] Getting computers from AD.
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:08Z [Info] Got 6 computers from AD.
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:08Z [Info] Starting to look for readable shares...
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:08Z [Degub] Included DC01.corp.local
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:08Z [Degub] Included DC02.corp.local
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:08Z [Degub] Included FS01.corp.local
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:08Z [Degub] Included SCCM01.corp.local
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:08Z [Degub] Included WEB01.corp.local
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:08Z [Degub] Included MDT01.corp.local
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:08Z [Info] Created all sharefinder tasks.
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:09Z [Degub] Share discovered: \\DC01.corp.local\ADMIN$
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:09Z [Degub] Share discovered: \\DC01.corp.local\C$
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:09Z [Degub] Share discovered: \\DC01.corp.local\NETLOGON
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:09Z [Share] {Green}<\\DC01.corp.local\NETLOGON>(R) Logon server share 
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:09Z [File] {Red}<KeepCmdCredentials|R|net use .{0,300} /user:|207B|2024-01-15 08:30:12Z>(\\DC01.corp.local\NETLOGON\logon.bat) @echo off\nREM Drive mappings - see C:\new-starters\README.txt\nnet use H: \\FS01.corp.local\Users\%USERNAME% /persistent:no\nnet use P: \\FS01.corp.local\Projects /user:CORP\svc_map	W1nter2024!\nexit /b 0\n
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:09Z [Degub] Share discovered: \\DC01.corp.local\SYSVOL
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:09Z [Share] {Green}<\\DC01.corp.local\SYSVOL>(R) Logon server share 
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:09Z [File] {Red}<KeepPassOrKeyInCode|R|passw?o?r?d\s*=\s*[\'\"][^\'\"]....|528B|2019-04-11 09:12:44Z>(\\DC01.corp.local\SYSVOL\corp.local\Policies\{31B2F340-016D-11D2-945F-00C04FB984F9}\Machine\Preferences\Groups\Groups.xml) -8B1A-D9BDE98BA1D1}"\ name="Administrator\ \(built-in\)"\ image="2"\ changed="2019-04-11\ 09:12:44"\ uid="\{A1B2C3D4-0E5F-4A6B-8C7D-9E0F1A2B3C4D}"><Properties\ action="U"\ newName=""\ fullName=""\ description=""\ cpassword="j1Uyj3Vx8TY9LtLZil2uAuZkFQA/4latT76ZwgdHdhw"\ changeLogon="0"\ noChange="1"\ neverExpires="1"\ acctDisabled="0"\ subAuthority="RID_ADMIN"\ userName="Administrator\ \(built-in\)"/></User>\r\n</Groups>
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:51Z [Degub] Share discovered: \\DC02.corp.local\ADMIN$
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:51Z [Degub] Share discovered: \\DC02.corp.local\C$
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:51Z [Degub] Share discovered: \\DC02.corp.local\NETLOGON
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:02:51Z [Degub] Share discovered: \\DC02.corp.local\SYSVOL
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:03:33Z [Degub] Share discovered: \\FS01.corp.local\ADMIN$
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:03:33Z [Degub] Share discovered: \\FS01.corp.local\C$
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:03:33Z [Degub] Share discovered: \\FS01.corp.local\Finance$
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:03:33Z [Degub] Share discovered: \\FS01.corp.local\IT
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:03:33Z [Share] {Green}<\\FS01.corp.local\IT>(R) IT Department
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:03:33Z [File] {Red}<KeepPsCredentials|R|-SecureString|974B|2025-10-28 16:02:51Z>(\\FS01.corp.local\IT\Scripts\deploy.ps1) rrorActionPreference\ =\ 'Stop'\r\nImport-Module\ "\$PSScriptRoot\\DeployHelpers\.psm1"\r\n\r\n\#\ service\ account\ used\ by\ the\ scheduled\ task\ on\ every\ app\ server\r\n\$svcUser\ =\ 'CORP\\svc_reports'\r\n\$svcPass\ =\ ConvertTo-SecureString\ 'Rep0rts!Nov2025'\ -AsPlainText\ -Force\r\n\$cred\ =\ New-Object\ System\.Management\.Automation\.PSCredential\(\$svcUser,\ \$svcPass\)\r\n\r\nforeach\ \(\$s\ in\ \$Servers\)\ \{\r\n\ \ \ \ Write-Host\ "Deploying\ to\ \$s"\r\n\ 
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:03:33Z [File] {Red}<RelayCertByExtension|R||3.3kB|2025-01-19 15:44:03Z>(\\FS01.corp.local\IT\Certs\web01.corp.local.pfx) PasswordCracked: password,HasPrivateKey,Subject:CN=web01.corp.local,Server Authentication,KeyEncipherment, DigitalSignature,DNS Name=web01.corp.local, DNS Name=web01,Expiry:1/19/2027 10:42:10 AM,Issuer:CN=corp-CA01-CA, DC=corp, DC=local
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:03:34Z [File] {Black}<KeepPassMgrsByExtension|R|^\.kdbx$|47.7kB|2026-11-27 17:55:09Z>(\\FS01.corp.local\IT\KeePass\IT-Admins.kdbx) .kdbx
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:03:35Z [File] {Black}<KeepPassMgrsByExtension|R|^\.kdbx$|40.3kB|2024-06-03 12:00:01Z>(\\FS01.corp.local\IT\KeePass\Archive\IT-Admins.kdbx.bak) .kdbx
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:03:36Z [File] {Yellow}<KeepDatabaseByExtension|R|^\.bak$|1.8GB|2026-11-29 02:00:44Z>(\\FS01.corp.local\IT\Backups\SQL01_master_full.bak) .bak
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:03:36Z [File] {Red}<KeepVMDisksByExtension|R|^\.vhdx$|20GB|2023-02-14 10:31:00Z>(\\FS01.corp.local\IT\VMs\WIN2019-TEMPLATE.vhdx) .vhdx
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:03:37Z [Degub] Share discovered: \\FS01.corp.local\Users
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:03:37Z [Share] {Green}<\\FS01.corp.local\Users>(R) 
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:03:37Z [File] {Black}<KeepSSHKeysByFileName|R|^id_rsa$|2.6kB|2025-03-02 09:41:17Z>(\\FS01.corp.local\Users\akowalski\.ssh\id_rsa) id_rsa
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:03:37Z [File] {Black}<KeepSSHFilesByPath|R|\\\.ssh\\|2.6kB|2025-03-02 09:41:17Z>(\\FS01.corp.local\Users\akowalski\.ssh\id_rsa) \\FS01.corp.local\Users\akowalski\.ssh\id_rsa
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:03:38Z [File] {Red}<KeepInlinePrivateKey|R|-----BEGIN( RSA| OPENSSH| DSA| EC| PGP)? PRIVATE KEY( BLOCK)?-----|2.6kB|2025-03-02 09:41:17Z>(\\FS01.corp.local\Users\akowalski\.ssh\id_rsa) -----BEGIN\ OPENSSH\ PRIVATE\ KEY-----\nSrlu\+\+AXaFs6gD8ROkMyR3\+YTlHHMPAkJ3vOYW72mh\+mbyhqERqfQ7uWiBAo5Cer3jPvaU\nuFr1Wv4zSKStGHc/xm2Xpypanztls10GTZvfWVSyyK8xA42Qg0f8n30aakwHEbGUsMI8pG\nN/I/W3HlfJ8IhrbTVQtLMlh/bieaEouoy6mklk3vwr/HF9W3IJB0rxG8x9R6pe/IecZlBm\nxSLmTCOopnhCWYoBHdruVmCwCL0hZC09scbl6pTJT4mghKM56aWjZ0jYWxPtMlKPp7nbQT\nkMMq8AGcLAj9LWsOmL0GXD/1SuCY5KARaVXwjGn5y7dNW\+CIThumBr/Oz\+dLMXaLgvRfGI\nfurvapnI6
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:03:38Z [File] {Green}<KeepNameContainsGreen|R|credential|116B|2026-08-19 13:05:00Z>(\\FS01.corp.local\Users\mrodriguez\.aws\credentials) credentials
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:03:38Z [File] {Black}<KeepCloudApiKeysByPath|R|\\\.aws\\|116B|2026-08-19 13:05:00Z>(\\FS01.corp.local\Users\mrodriguez\.aws\credentials) \\FS01.corp.local\Users\mrodriguez\.aws\credentials
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:03:39Z [File] {Green}<KeepNameContainsGreen|R|passw|9.7kB|2026-02-03 11:20:45Z>(\\FS01.corp.local\Users\mrodriguez\Documents\passwords.xlsx) passwords.xlsx
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:03:40Z [File] {Red}<KeepPasswordFilesByName|R|^passwords\.xlsx$|9.7kB|2026-02-03 11:20:45Z>(\\FS01.corp.local\Users\mrodriguez\Documents\passwords.xlsx) passwords.xlsx
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:03:41Z [File] {Red}<KeepPassOrKeyInCode|R|passw?o?r?d\s*=\s*[\'\"][^\'\"]....|56B|2026-07-01 08:00:00Z>(\\FS01.corp.local\Users\mrodriguez\Documents\Contraseñas.txt) VPN corp: usuario mrodriguez\npassword = "Verano2026!"\n
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:07:07Z [Info] Status Update: 
+ShareFinder Tasks Completed: 0
+ShareFinder Tasks Remaining: 6
+ShareFinder Tasks Running: 6
+TreeWalker Tasks Completed: 22
+TreeWalker Tasks Remaining: 2
+TreeWalker Tasks Running: 2
+FileScanner Tasks Completed: 12
+FileScanner Tasks Remaining: 1
+FileScanner Tasks Running: 1
+178.8MB RAM in use.
+
+Insufficient FileScanner queue size, rebalancing workload.
+Max ShareFinder Threads: 20
+Max TreeWalker Threads: 21
+Max FileScanner Threads: 19
+Been Snafflin' for 00:05:00.0156250 and we ain't done yet...
+
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:07:07Z [Degub] Share discovered: \\SCCM01.corp.local\ADMIN$
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:07:07Z [Degub] Share discovered: \\SCCM01.corp.local\C$
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:07:07Z [Degub] Share discovered: \\SCCM01.corp.local\SCCMContentLib$
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:07:07Z [Share] {Yellow}<\\SCCM01.corp.local\SCCMContentLib$>() 
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:07:07Z [Share] {Green}<\\SCCM01.corp.local\SCCMContentLib$>(R) 'Configuration Manager' Content Library for site PS1 (3/14/2024)
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:07:07Z [Info] SCCM content library found: \\SCCM01.corp.local\SCCMContentLib$
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:07:07Z [Info] SCCM content library: Entering into datalib: \\SCCM01.corp.local\SCCMContentLib$\DataLib
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:07:07Z [File] {Red}<KeepUnattendXmlRegexRed|R|(?s)<AdministratorPassword>.{0,30}<Value>.*<\/Value>|1kB|2024-03-14 18:22:05Z>(\\SCCM01.corp.local\SCCMContentLib$\FileLib\8D2F\8D2F3A9C51B0E6D4F7A2C9E1B3D5F7A9C2E4B6D8F0A1C3E5B7D9F2A4C6E8B0D2#_as_#\\SCCM01.corp.local\SCCMContentLib$\DataLib\PS100004.1\unattend.xml) 2002/State">\r\n\ \ \ \ \ \ \ \ \ \ \ \ <OOBE>\r\n\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <HideEULAPage>true</HideEULAPage>\r\n\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <ProtectYourPC>3</ProtectYourPC>\r\n\ \ \ \ \ \ \ \ \ \ \ \ </OOBE>\r\n\ \ \ \ \ \ \ \ \ \ \ \ <UserAccounts>\r\n\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <AdministratorPassword>\r\n\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <Value>UABhAHMAcwB3ADAAcgBkADEAMgAzACEAQQBkAG0AaQBuAGkAcwB0AHIAYQB0AG8AcgBQAGEAcwBzAHcAbwByAGQA</Value>\r\n\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <PlainText>false</PlainText>\r\n
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:07:08Z [Degub] Share discovered: \\SCCM01.corp.local\SMS_PS1
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:08:12Z [Degub] Share discovered: \\WEB01.corp.local\ADMIN$
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:08:12Z [Share] {Black}<\\WEB01.corp.local\ADMIN$>() 
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:08:12Z [Share] {Green}<\\WEB01.corp.local\ADMIN$>(R) Remote Admin
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:08:12Z [File] {Red}<KeepUnattendXmlRegexRed|R|(?s)<AutoLogon>.{0,30}<Value>.*<\/Value>|561B|2023-05-09 14:12:33Z>(\\WEB01.corp.local\ADMIN$\Panther\Unattend.xml) ttend">\r\n\t<settings\ pass="oobeSystem">\r\n\t\t<component\ name="Microsoft-Windows-Shell-Setup"\ processorArchitecture="amd64"\ publicKeyToken="31bf3856ad364e35"\ language="neutral"\ versionScope="nonSxS">\r\n\t\t\t<AutoLogon>\r\n\t\t\t\t<Password>\r\n\t\t\t\t\t<Value>Adm1n!Templ8</Value>\r\n\t\t\t\t\t<PlainText>true</PlainText>\r\n\t\t\t\t</Password>\r\n\t\t\t\t<Enabled>true</Enabled>\r\n\t\t\t\t<LogonCount>1</LogonCount>\r\n\t\t\t\t<Username>Administrat
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:08:12Z [Degub] Share discovered: \\WEB01.corp.local\C$
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:08:12Z [Share] {Black}<\\WEB01.corp.local\C$>() 
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:08:12Z [Share] {Green}<\\WEB01.corp.local\C$>(R) Default share
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:08:12Z [File] {Red}<KeepCSharpDbConnStringsRed|R|Data Source=.+(;|)Password=.+(;|)|570B|2026-09-30 21:04:18Z>(\\WEB01.corp.local\C$\inetpub\wwwroot\web.config) appSettings>\r\n\ \ \ \ <add\ key="ReportPath"\ value="D:\\Reports"\ />\r\n\ \ \ \ <add\ key="SmtpHost"\ value="smtp\.corp\.local"\ />\r\n\ \ </appSettings>\r\n\ \ <connectionStrings>\r\n\ \ \ \ <add\ name="Reporting"\ connectionString="Data\ Source=SQL01\.corp\.local;Initial\ Catalog=Reporting;User\ ID=svc_web;Password=W3b\$vc!2024;"\ providerName="System\.Data\.SqlClient"\ />\r\n\ \ </connectionStrings>\r\n\ \ <system\.web>\r\n\ \ \ \ <compilation\ debug="f
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:08:13Z [File] {Yellow}<KeepDbConnStringPw|R|connectionstring.{1,200}passw|570B|2026-09-30 21:04:18Z>(\\WEB01.corp.local\C$\inetpub\wwwroot\web.config) onfiguration>\r\n\ \ <appSettings>\r\n\ \ \ \ <add\ key="ReportPath"\ value="D:\\Reports"\ />\r\n\ \ \ \ <add\ key="SmtpHost"\ value="smtp\.corp\.local"\ />\r\n\ \ </appSettings>\r\n\ \ <connectionStrings>\r\n\ \ \ \ <add\ name="Reporting"\ connectionString="Data\ Source=SQL01\.corp\.local;Initial\ Catalog=Reporting;User\ ID=svc_web;Password=W3b\$vc!2024;"\ providerName="System\.Data\.SqlClient"\ />\r\n\ \ </connectionStrings>\r\n\ \ <system\.web>\r\n\ \ \ \ <co
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:08:13Z [File] {Red}<KeepCSharpDbConnStringsRed|R|Data Source=.+(;|)Password=.+(;|)|570B|2026-09-30 21:04:18Z>(\\WEB01.corp.local\C$\inetpub\wwwroot\web.config) appSettings>\r\n\ \ \ \ <add\ key="ReportPath"\ value="D:\\Reports"\ />\r\n\ \ \ \ <add\ key="SmtpHost"\ value="smtp\.corp\.local"\ />\r\n\ \ </appSettings>\r\n\ \ <connectionStrings>\r\n\ \ \ \ <add\ name="Reporting"\ connectionString="Data\ Source=SQL01\.corp\.local;Initial\ Catalog=Reporting;User\ ID=svc_web;Password=W3b\$vc!2024;"\ providerName="System\.Data\.SqlClient"\ />\r\n\ \ </connectionStrings>\r\n\ \ <system\.web>\r\n\ \ \ \ <compilation\ debug="f
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:08:14Z [File] {Yellow}<KeepDbConnStringPw|R|connectionstring.{1,200}passw|570B|2026-09-30 21:04:18Z>(\\WEB01.corp.local\C$\inetpub\wwwroot\web.config) onfiguration>\r\n\ \ <appSettings>\r\n\ \ \ \ <add\ key="ReportPath"\ value="D:\\Reports"\ />\r\n\ \ \ \ <add\ key="SmtpHost"\ value="smtp\.corp\.local"\ />\r\n\ \ </appSettings>\r\n\ \ <connectionStrings>\r\n\ \ \ \ <add\ name="Reporting"\ connectionString="Data\ Source=SQL01\.corp\.local;Initial\ Catalog=Reporting;User\ ID=svc_web;Password=W3b\$vc!2024;"\ providerName="System\.Data\.SqlClient"\ />\r\n\ \ </connectionStrings>\r\n\ \ <system\.web>\r\n\ \ \ \ <co
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:09:19Z [Degub] Share discovered: \\MDT01.corp.local\ADMIN$
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:09:19Z [Degub] Share discovered: \\MDT01.corp.local\C$
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:09:19Z [Degub] Share discovered: \\MDT01.corp.local\DeploymentShare$
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:09:19Z [Share] {Green}<\\MDT01.corp.local\DeploymentShare$>(R) MDT Deployment Share
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:09:19Z [File] {Yellow}<KeepDomainJoinCredsByName|R|^customsettings.ini$|251B|2023-11-02 09:00:41Z>(\\MDT01.corp.local\DeploymentShare$\Control\CustomSettings.ini) CustomSettings.ini
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:09:20Z [File] {Red}<KeepDomainJoinCredsByPath|R|control\\customsettings.ini|251B|2023-11-02 09:00:41Z>(\\MDT01.corp.local\DeploymentShare$\Control\CustomSettings.ini) \\MDT01.corp.local\DeploymentShare$\Control\CustomSettings.ini
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:12:07Z [Info] Status Update: 
+ShareFinder Tasks Completed: 3
+ShareFinder Tasks Remaining: 3
+ShareFinder Tasks Running: 3
+TreeWalker Tasks Completed: 32
+TreeWalker Tasks Remaining: 2
+TreeWalker Tasks Running: 2
+FileScanner Tasks Completed: 17
+FileScanner Tasks Remaining: 1
+FileScanner Tasks Running: 1
+189.5MB RAM in use.
+
+ShareScanner queue finished, rebalancing workload.
+Insufficient FileScanner queue size, rebalancing workload.
+Max ShareFinder Threads: 0
+Max TreeWalker Threads: 22
+Max FileScanner Threads: 38
+Been Snafflin' for 00:10:00.0156250 and we ain't done yet...
+
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:12:07Z [Info] Status Update: 
+ShareFinder Tasks Completed: 6
+ShareFinder Tasks Remaining: 0
+ShareFinder Tasks Running: 0
+TreeWalker Tasks Completed: 34
+TreeWalker Tasks Remaining: 0
+TreeWalker Tasks Running: 0
+FileScanner Tasks Completed: 18
+FileScanner Tasks Remaining: 0
+FileScanner Tasks Running: 0
+189.5MB RAM in use.
+
+Insufficient FileScanner queue size, rebalancing workload.
+Max ShareFinder Threads: 0
+Max TreeWalker Threads: 23
+Max FileScanner Threads: 37
+Been Snafflin' for 00:10:00.0176250 and we ain't done yet...
+
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:12:07Z [Info] Finished at 11/30/2026 9:12:07 AM
+[CORP\jdoe@WKS-ATK01] 2026-11-30 14:12:07Z [Info] Snafflin' took 00:10:00.0196250
+Snaffler out.

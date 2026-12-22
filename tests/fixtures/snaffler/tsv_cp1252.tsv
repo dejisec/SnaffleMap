@@ -1,0 +1,54 @@
+[CORP\cdurand@PC-PAR-042]	2026-12-03 08:00:00Z	[Info]	Parsing args...
+[CORP\cdurand@PC-PAR-042]	2026-12-03 08:00:00Z	[Info]	Parsed args successfully.
+[CORP\cdurand@PC-PAR-042]	2026-12-03 08:00:00Z	[Info]	Invoking DFS Discovery because no ComputerTargets or PathTargets were specified
+[CORP\cdurand@PC-PAR-042]	2026-12-03 08:00:00Z	[Info]	Getting DFS paths from AD.
+[CORP\cdurand@PC-PAR-042]	2026-12-03 08:00:01Z	[Info]	Found 0 DFS Shares in 0 namespaces.
+[CORP\cdurand@PC-PAR-042]	2026-12-03 08:00:01Z	[Info]	Invoking full domain computer discovery.
+[CORP\cdurand@PC-PAR-042]	2026-12-03 08:00:01Z	[Info]	Getting computers from AD.
+[CORP\cdurand@PC-PAR-042]	2026-12-03 08:00:01Z	[Info]	Got 1 computers from AD.
+[CORP\cdurand@PC-PAR-042]	2026-12-03 08:00:01Z	[Info]	Starting to look for readable shares...
+[CORP\cdurand@PC-PAR-042]	2026-12-03 08:00:01Z	[Info]	Created all sharefinder tasks.
+[CORP\cdurand@PC-PAR-042]	2026-12-03 08:00:02Z	[Share]	Green	\\FS01.corp.local\Données	R
+[CORP\cdurand@PC-PAR-042]	2026-12-03 08:00:02Z	[File]	Green	KeepNameContainsGreen	R			passw	18011	2026-04-14 09:30:00Z	\\FS01.corp.local\Données\RH\Contraseñas - passwords.xlsx		Contraseñas - passwords.xlsx
+[CORP\cdurand@PC-PAR-042]	2026-12-03 08:00:03Z	[File]	Green	KeepNameContainsGreen	R			passw	14	2026-05-02 15:16:17Z	\\FS01.corp.local\Données\IT\John’s passwords.txt		John’s passwords.txt
+[CORP\cdurand@PC-PAR-042]	2026-12-03 08:00:03Z	[File]	Red	KeepPassOrKeyInCode	R			passw?o?r?d\s*=\s*[\'\"][^\'\"]....	60	2026-06-30 07:00:00Z	\\FS01.corp.local\Données\Comptabilité\accès wifi.txt		wifi invités: password="Été2025!"\nimprimante: admin/admin\n
+[CORP\cdurand@PC-PAR-042]	2026-12-03 08:05:00Z	[Info]	Status Update: 
+ShareFinder Tasks Completed: 0
+ShareFinder Tasks Remaining: 1
+ShareFinder Tasks Running: 1
+TreeWalker Tasks Completed: 2
+TreeWalker Tasks Remaining: 2
+TreeWalker Tasks Running: 2
+FileScanner Tasks Completed: 2
+FileScanner Tasks Remaining: 1
+FileScanner Tasks Running: 1
+178,8MB RAM in use.
+
+ShareScanner queue finished, rebalancing workload.
+Insufficient FileScanner queue size, rebalancing workload.
+Max ShareFinder Threads: 0
+Max TreeWalker Threads: 21
+Max FileScanner Threads: 39
+Been Snafflin' for 00:05:00.0156250 and we ain't done yet...
+
+[CORP\cdurand@PC-PAR-042]	2026-12-03 08:05:00Z	[Info]	Status Update: 
+ShareFinder Tasks Completed: 1
+ShareFinder Tasks Remaining: 0
+ShareFinder Tasks Running: 0
+TreeWalker Tasks Completed: 4
+TreeWalker Tasks Remaining: 0
+TreeWalker Tasks Running: 0
+FileScanner Tasks Completed: 3
+FileScanner Tasks Remaining: 0
+FileScanner Tasks Running: 0
+178,8MB RAM in use.
+
+Insufficient FileScanner queue size, rebalancing workload.
+Max ShareFinder Threads: 0
+Max TreeWalker Threads: 22
+Max FileScanner Threads: 38
+Been Snafflin' for 00:05:00.0176250 and we ain't done yet...
+
+[CORP\cdurand@PC-PAR-042]	2026-12-03 08:05:00Z	[Info]	Finished at 03/12/2026 09:05:00
+[CORP\cdurand@PC-PAR-042]	2026-12-03 08:05:00Z	[Info]	Snafflin' took 00:05:00.0196250
+Snaffler out.

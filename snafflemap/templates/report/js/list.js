@@ -1,137 +1,210 @@
-/* SM:list — findings list with windowed rendering, sort, group-by, selection */
+/* SM:list — the findings grid: one persistent windowed viewport.
+ *
+ * The viewport is built once: setRows() swaps the lines it windows over, a
+ * ResizeObserver redraws on resize, and nothing is drawn while the workbench is
+ * hidden. Every line, group headers included, is --row-h tall (read from the CSS
+ * once), so grouped lists window too and j/k never land on an undrawn row. The
+ * column header is a sticky line of the same height inside the viewport, so it
+ * scrolls sideways with the rows.
+ *
+ * APP.lines is what is shown: rows (SMView.toRows) and, when grouping, group
+ * headers. APP.selectedKey is the row the detail pane shows, APP.selection the
+ * rows ticked for bulk actions. */
 var SMList = (function () {
-  // ROW_H must equal the .sm-row height set in app.css (Task 17). Used for windowed scroll math.
-  var ROW_H = 30, OVERSCAN = 8;
+  "use strict";
+  var OVERSCAN = 8, rowH = 30;
   var SEV_CLASS = { Black: "sev-black", Red: "sev-red", Yellow: "sev-yellow", Green: "sev-green", Gray: "sev-gray" };
+  /* [column, label, sort key] */
+  var COLS = [["severity", "Severity", "severity"], ["score", "Score", "score"], ["name", "Name", "name"], ["location", "Location", "path"],
+    ["rule", "Rule", "rule"], ["size", "Size", "size"], ["modified", "Modified", "modified"], ["status", "Status", null]];
+  var host = null, head = null, vp = null, spacer = null, pool = null, dirty = true, app = null;
 
-  function header(APP) {
-    var cols = [["severity", "Sev"], ["name", "File"], ["rule", "Rule"], ["size", "Size"], ["modified", "Date"]];
-    var tr = SMDom.el("div", { class: "sm-row sm-head" });
-    tr.appendChild(SMDom.el("span", { class: "sm-cell sm-sel" }));
-    cols.forEach(function (c) {
-      var th = SMDom.el("span", { class: "sm-cell sm-col-" + c[0], text: c[1] });
-      th.addEventListener("click", function () {
-        if (APP.sortCol === c[0]) APP.sortDesc = !APP.sortDesc; else { APP.sortCol = c[0]; APP.sortDesc = false; }
-        render(APP);
-      });
-      tr.appendChild(th);
-    });
-    tr.appendChild(SMDom.el("span", { class: "sm-cell sm-star" }));
-    return tr;
-  }
-
-  function rowEl(APP, r) {
-    var row = SMDom.el("div", { class: "sm-row " + (SEV_CLASS[r.severity] || ""), "data-fid": r.id });
-    if (r.id === APP.selectedId) row.classList.add("selected");
-    if (APP.store.isSuppressed(r)) row.classList.add("suppressed");
-    var sel = SMDom.el("input", { type: "checkbox", class: "sm-rowsel" });
-    sel.checked = !!APP.selection[r.id];
-    sel.addEventListener("click", function (e) { e.stopPropagation(); APP.selection[r.id] = sel.checked; if (window.SMBulk) SMBulk.refresh(APP); });
-    row.appendChild(SMDom.el("span", { class: "sm-cell sm-sel" }, [sel]));
-    row.appendChild(SMDom.el("span", { class: "sm-cell sm-col-severity" }, [SMDom.el("span", { class: "sm-pill " + (SEV_CLASS[r.severity] || ""), text: r.severity })]));
-    row.appendChild(SMDom.el("span", { class: "sm-cell sm-col-name", title: r.path, text: r.name }));
-    row.appendChild(SMDom.el("span", { class: "sm-cell sm-col-rule", text: r.rule }));
-    row.appendChild(SMDom.el("span", { class: "sm-cell sm-col-size", text: r.size == null ? "" : humanSize(r.size) }));
-    row.appendChild(SMDom.el("span", { class: "sm-cell sm-col-modified", text: (r.modified || "").slice(0, 10) }));
-    var e = APP.store.state.triage[r.id];
-    var star = SMDom.el("span", { class: "sm-cell sm-star" + (e && e.star ? " starred" : ""), text: e && e.star ? "★" : "☆" });
-    star.addEventListener("click", function (ev) {
-      ev.stopPropagation(); APP.store.toggleStar(r.id);
-      var on = APP.store.entry(r.id).star;
-      star.classList.toggle("starred", on); star.textContent = on ? "★" : "☆";
-    });
-    row.appendChild(star);
-    row.addEventListener("click", function () { select(APP, r.id); });
-    return row;
-  }
-  function humanSize(n) {
-    var u = ["B", "KB", "MB", "GB"], i = 0;
-    while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
-    return (i ? n.toFixed(1) : n) + " " + u[i];
-  }
-
-  function select(APP, fid) {
-    APP.selectedId = fid;
-    document.querySelectorAll("#sm-list .sm-row.selected").forEach(function (n) { n.classList.remove("selected"); });
-    var row = document.querySelector('#sm-list .sm-row[data-fid="' + cssEsc(fid) + '"]');
-    if (row) row.classList.add("selected");
-    ensureVisible(APP, fid);
-    if (window.SMDetail) SMDetail.render(APP, fid);
-  }
-  function cssEsc(s) { return String(s).replace(/"/g, '\\"'); }
-
-  // Scroll the selected row into view in both windowed (.sm-vp) and normal modes.
-  function ensureVisible(APP, fid) {
-    var idx = (APP._order || []).indexOf(fid);
-    var vp = document.querySelector("#sm-list .sm-vp");
-    if (vp && idx >= 0) {
-      var top = idx * ROW_H, bot = top + ROW_H;
-      if (top < vp.scrollTop) vp.scrollTop = top;
-      else if (bot > vp.scrollTop + vp.clientHeight) vp.scrollTop = bot - vp.clientHeight;
-      return;
-    }
-    var rown = document.querySelector('#sm-list .sm-row[data-fid="' + cssEsc(fid) + '"]');
-    if (rown && rown.scrollIntoView) rown.scrollIntoView({ block: "nearest" });
-  }
-
-  function render(APP) {
-    var host = document.getElementById("sm-list");
+  function init(APP) {
+    app = APP;
+    host = document.getElementById("sm-list");
     host.textContent = "";
-    host.appendChild(header(APP));
-    var groups = SMSort.groupFindings(APP.filtered, APP.groupBy, APP.sortCol, APP.sortDesc);
-    // Flat list of ids in *displayed* order — keyboard nav and ensureVisible rely on this.
-    APP._order = groups.reduce(function (a, g) { return a.concat(g.items.map(function (r) { return r.id; })); }, []);
-    if (!APP.groupBy && APP.filtered.length > 400) return renderWindowed(APP, host, groups[0].items);
-    // Grouped/ungrouped non-windowed render with a soft cap so huge grouped
-    // sets can't lock up the DOM (B11). Windowed path above has no cap.
-    var CAP = 2000, shown = 0, capped = false;
-    groups.forEach(function (g) {
-      if (capped) return;
-      if (g.key !== null) host.appendChild(SMDom.el("div", { class: "sm-group-head", text: g.key + "  (" + g.items.length + ")" }));
-      for (var i = 0; i < g.items.length; i++) {
-        if (shown >= CAP) { capped = true; break; }
-        host.appendChild(rowEl(APP, g.items[i])); shown++;
-      }
+    head = SMDom.el("div", { class: "sm-row sm-head", role: "row", "aria-rowindex": "1" });
+    vp = SMDom.el("div", { class: "sm-vp", role: "rowgroup" });
+    spacer = SMDom.el("div", { class: "sm-vp-spacer" });
+    pool = SMDom.el("div", { class: "sm-vp-pool" });
+    spacer.appendChild(pool); vp.appendChild(head); vp.appendChild(spacer);
+    host.appendChild(vp);
+    var css = typeof getComputedStyle === "function" ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--row-h")) : NaN;
+    if (css > 0) rowH = css;
+    vp.addEventListener("scroll", draw);
+    if (typeof ResizeObserver === "function") new ResizeObserver(function () { draw(); }).observe(vp);
+    else window.addEventListener("resize", draw);
+  }
+
+  function visible() { return host && !host.hidden && vp.clientHeight > 0; }
+
+  function header(APP) { SMDom.keepFocus(head, function () { drawHeader(APP); }); }
+  function drawHeader(APP) {
+    head.textContent = "";
+    var all = SMDom.el("input", { type: "checkbox", class: "sm-rowsel", "data-focus": "all", "aria-label": "Select all shown" });
+    var rows = APP.rows || [];
+    var nsel = rows.filter(function (r) { return APP.selection[r.key]; }).length;
+    all.checked = rows.length > 0 && nsel === rows.length;
+    all.indeterminate = nsel > 0 && nsel < rows.length;
+    all.addEventListener("change", function () {
+      APP.selection = {};
+      if (all.checked) rows.forEach(function (r) { APP.selection[r.key] = true; });
+      APP.selectionChanged();
     });
-    if (capped) host.appendChild(SMDom.el("div", { class: "sm-cap-note",
-      text: "Showing first " + CAP + " of " + APP.filtered.length + " — refine your search or filters to see the rest." }));
-    counter(APP);
+    head.appendChild(SMDom.el("span", { class: "sm-cell sm-sel", role: "columnheader" }, [all]));
+    var keys = APP.sortKeys || [];
+    COLS.forEach(function (c) {
+      var key = c[2], cls = "sm-cell sm-col-" + c[0];
+      if (!key) { head.appendChild(SMDom.el("span", { class: cls, role: "columnheader", text: c[1] })); return; }
+      var at = keys.map(function (k) { return k.name; }).indexOf(key), on = at !== -1;
+      var way = on ? (keys[at].descending ? "descending" : "ascending") : "none";
+      var btn = SMDom.el("button", { type: "button", class: "sm-sort" + (on ? " on" : ""), "data-focus": key,
+        title: "Sort by " + c[1].toLowerCase() + "; Shift-click to add it to the sort (now: " + SMSort.formatKeys(keys) + ")" }, [
+        c[1], on ? SMDom.el("span", { class: "sm-sort-ind" + (keys[at].descending ? " desc" : ""), "aria-hidden": "true" }) : null,
+        on && keys.length > 1 ? SMDom.el("span", { class: "sm-sort-n", "aria-hidden": "true", text: String(at + 1) }) : null,
+        /* aria-sort is for one column only. */
+        at > 0 ? SMDom.el("span", { class: "sm-visually-hidden", text: ", sort key " + (at + 1) + ", " + way }) : null]);
+      btn.addEventListener("click", function (ev) { APP.sortKeys = SMSort.toggleColumn(APP.sortKeys, key, ev.shiftKey); APP.applyQuery({ keepScroll: false }); });
+      head.appendChild(SMDom.el("span", { class: cls, role: "columnheader", "aria-sort": at === 0 ? way : "none" }, [btn]));
+    });
+    head.appendChild(SMDom.el("span", { class: "sm-cell sm-star-cell", role: "columnheader" }, [SMDom.el("span", { class: "sm-visually-hidden", text: "Star" })]));
   }
 
-  function renderWindowed(APP, host, items) {
-    var vp = SMDom.el("div", { class: "sm-vp" });
-    var spacer = SMDom.el("div", { class: "sm-vp-spacer" });
-    spacer.style.height = items.length * ROW_H + "px";
-    var pool = SMDom.el("div", { class: "sm-vp-pool" });
-    spacer.appendChild(pool); vp.appendChild(spacer); host.appendChild(vp);
-    function draw() {
-      var top = vp.scrollTop, h = vp.clientHeight;
-      var start = Math.max(0, Math.floor(top / ROW_H) - OVERSCAN);
-      var end = Math.min(items.length, Math.ceil((top + h) / ROW_H) + OVERSCAN);
-      pool.textContent = ""; pool.style.transform = "translateY(" + start * ROW_H + "px)";
-      for (var i = start; i < end; i++) pool.appendChild(rowEl(APP, items[i]));
+  function badge(cls, text, title) { return SMDom.el("span", { class: "sm-badge " + cls, text: text, title: title || null }); }
+
+  function rowEl(APP, row, index) {
+    var r = row.rec, entryOf = APP.store.entry;
+    var sev = r.severity, status = SMView.rowStatus(row, entryOf), starred = SMView.rowStarred(row, entryOf);
+    var selected = row.key === APP.selectedKey;
+    var el = SMDom.el("div", { class: "sm-row " + (SEV_CLASS[sev] || ""), role: "row", "data-key": row.key, "data-focus": "row",
+      "aria-rowindex": String(index + 2), "aria-selected": selected ? "true" : "false", tabindex: selected ? "0" : "-1" });
+    if (selected) el.classList.add("selected");
+    if (r.gone) el.classList.add("gone");
+    if (status !== "new" && status !== "mixed") el.classList.add("reviewed");
+    var sup = row.hits.every(function (h) { return APP.store.isSuppressed(h); });
+    if (sup) el.classList.add("suppressed");
+    var sel = SMDom.el("input", { type: "checkbox", class: "sm-rowsel", "data-focus": "tick", "aria-label": "Select " + (r.name || r.path) });
+    sel.checked = !!APP.selection[row.key];
+    sel.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (e.shiftKey && APP.lastTicked) SMView.rangeKeys(APP.lines, APP.lastTicked, row.key).forEach(function (k) { APP.selection[k] = sel.checked; });
+      else APP.selection[row.key] = sel.checked;
+      if (!sel.checked) delete APP.selection[row.key];
+      APP.lastTicked = row.key;
+      APP.selectionChanged();
+    });
+    el.appendChild(SMDom.el("span", { class: "sm-cell sm-sel", role: "gridcell" }, [sel]));
+    el.appendChild(SMDom.el("span", { class: "sm-cell sm-col-severity", role: "gridcell" }, [SMDom.severity(sev)]));
+    el.appendChild(SMDom.el("span", { class: "sm-cell sm-col-score", role: "gridcell", text: String(r.score) }));
+    var name = SMDom.el("span", { class: "sm-cell sm-col-name", role: "gridcell", title: r.logical_path || r.path },
+      [SMDom.el("span", { class: "sm-name", text: r.name || r.logical_path || r.path || "(no name)" })]);
+    if (r.type !== "file") name.appendChild(badge("sm-type", r.type));
+    /* "persisted" is what most rows are: the detail pane says it. */
+    if (r.delta_status && r.delta_status !== "persisted") name.appendChild(badge("sm-delta " + r.delta_status, r.delta_status, "delta: " + r.delta_status));
+    if (sup) name.appendChild(badge("sm-supp", "suppressed", SMView.suppressionLabel(APP.store.suppressionOf(row.hits[0]) || { kind: "", value: "" })));
+    el.appendChild(name);
+    var at = SMView.location(r, APP.domain);
+    el.appendChild(SMDom.el("span", { class: "sm-cell sm-col-location", role: "gridcell", title: r.logical_path || r.path }, [
+      SMDom.el("span", { class: "sm-loc-head", text: at.head }), SMDom.el("span", { class: "sm-loc-tail", text: at.tail })]));
+    var rules = SMView.rowRules(row);
+    el.appendChild(SMDom.el("span", { class: "sm-cell sm-col-rule", role: "gridcell", title: rules.join(", ") || null }, [
+      SMDom.el("span", { class: "sm-rule-name", text: rules[0] || (r.type === "share" ? r.comment : "") }),
+      rules.length > 1 ? SMDom.el("span", { class: "sm-rule-more", text: " +" + (rules.length - 1) }) : null]));
+    el.appendChild(SMDom.el("span", { class: "sm-cell sm-col-size", role: "gridcell", text: r.type === "file" ? r.size_human : "" }));
+    el.appendChild(SMDom.el("span", { class: "sm-cell sm-col-modified", role: "gridcell", text: (r.modified || "").slice(0, 10) }));
+    el.appendChild(SMDom.el("span", { class: "sm-cell sm-col-status", role: "gridcell" }, [
+      badge("st-" + status, SMView.STATUS_LABEL[status] || status, "triage: " + status)]));
+    var star = SMDom.el("button", { type: "button", class: "sm-star" + (starred ? " starred" : ""), "data-focus": "star", "aria-pressed": starred ? "true" : "false",
+      "aria-label": starred ? "Unstar" : "Star", title: starred ? "Unstar (s)" : "Star (s)" }, [SMDom.icon("star")]);
+    star.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      APP.store.setStar(row.ids, !starred);
+      APP.triageChanged();
+    });
+    el.appendChild(SMDom.el("span", { class: "sm-cell sm-star-cell", role: "gridcell" }, [star]));
+    el.addEventListener("click", function () { select(APP, row.key, { focus: false }); });
+    return el;
+  }
+  function headEl(line, index) {
+    return SMDom.el("div", { class: "sm-row sm-group-head", role: "row", "aria-rowindex": String(index + 2) }, [
+      SMDom.el("span", { class: "sm-cell", role: "gridcell", text: line.label }), SMDom.el("span", { class: "sm-dim", role: "gridcell", text: String(line.count) })]);
+  }
+
+  function draw() {
+    if (!app || !host) return;
+    if (!visible()) { dirty = true; return; }
+    dirty = false;
+    vp.classList.toggle("scrolled", vp.scrollLeft > 0);
+    var lines = app.lines || [];
+    var range = SMView.windowRange(vp.scrollTop, vp.clientHeight - rowH, rowH, lines.length, OVERSCAN);
+    SMDom.keepFocus(pool, function () { fill(lines, range); });
+  }
+  function fill(lines, range) {
+    pool.textContent = "";
+    pool.style.transform = "translateY(" + range.start * rowH + "px)";
+    for (var i = range.start; i < range.end; i++) {
+      var line = lines[i];
+      pool.appendChild(line.head ? headEl(line, i) : rowEl(app, line, i));
     }
-    vp.addEventListener("scroll", draw); draw(); counter(APP);
+    if (!lines.length) pool.appendChild(SMDom.el("div", { class: "sm-empty", role: "row" }, [SMDom.el("div", { role: "gridcell" }, [
+      SMDom.el("p", { text: app.emptyText || "No findings." }),
+      app.query ? SMDom.el("button", { type: "button", class: "sm-btn", text: "Clear the query", onclick: function () { app.setQuery(""); } }) : null])]));
   }
 
-  function counter(APP) {
-    var n = APP.filtered.length, total = APP.model.findings.length;
-    var el = document.getElementById("sm-count") || (function () {
-      var c = SMDom.el("span", { id: "sm-count", class: "sm-count" }); document.getElementById("sm-actions").appendChild(c); return c;
-    })();
-    el.textContent = n + " / " + total;
+  /* keepScroll: a triage or suppression change, not a new query, so stay where the
+   * operator is. */
+  function setRows(APP, opts) {
+    app = APP;
+    header(APP);
+    host.setAttribute("aria-rowcount", String((APP.lines || []).length + 1));
+    spacer.style.height = (APP.lines || []).length * rowH + "px";
+    if (!(opts && opts.keepScroll)) vp.scrollTop = 0;
+    draw();
   }
+  function refresh(APP) { app = APP; header(APP); draw(); }
+  /* Draw what was skipped while hidden. */
+  function show(APP) { app = APP; if (dirty) draw(); }
 
-  function handleKey(APP, ev) {
-    if (!APP.filtered.length) return;
-    // Navigate in displayed order (sorted/grouped), not raw model order (B2).
-    var ids = APP._order && APP._order.length ? APP._order : APP.filtered.map(function (r) { return r.id; });
-    var i = ids.indexOf(APP.selectedId);
-    if (ev.key === "j") { ev.preventDefault(); select(APP, ids[Math.min(ids.length - 1, i + 1)]); }
-    else if (ev.key === "k") { ev.preventDefault(); select(APP, ids[Math.max(0, i - 1)]); }
-    else if (ev.key === "s" && APP.selectedId) { APP.store.toggleStar(APP.selectedId); render(APP); ensureVisible(APP, APP.selectedId); }
-    else if (ev.key === "x" && APP.selectedId) { APP.selection[APP.selectedId] = !APP.selection[APP.selectedId]; render(APP); ensureVisible(APP, APP.selectedId); if (window.SMBulk) SMBulk.refresh(APP); }
-    else if ("12345".indexOf(ev.key) !== -1 && APP.selectedId) { APP.store.setStatus(APP.selectedId, SMStore.STATUSES[+ev.key - 1]); if (window.SMDetail) SMDetail.render(APP, APP.selectedId); }
+  function indexOfKey(APP, key) {
+    var lines = APP.lines || [];
+    for (var i = 0; i < lines.length; i++) if (!lines[i].head && lines[i].key === key) return i;
+    return -1;
   }
-  return { render: render, select: select, handleKey: handleKey, humanSize: humanSize };
+  function ensureVisible(APP, key) {
+    var i = indexOfKey(APP, key);
+    if (i < 0 || !visible()) return;
+    var top = SMView.scrollFor(i, vp.scrollTop, vp.clientHeight, rowH, rowH);
+    if (top !== null) vp.scrollTop = top;
+  }
+  /* Focus the selected row, if it is drawn. */
+  function focusRow(APP) {
+    var key = APP.selectedKey;
+    if (!key) return;
+    var n = pool.querySelector('.sm-row[data-key="' + (typeof CSS !== "undefined" && CSS.escape ? CSS.escape(key) : key) + '"]');
+    if (n) n.focus({ preventScroll: true });
+  }
+  function select(APP, key, opts) {
+    APP.selectedKey = key;
+    var at = indexOfKey(APP, key);
+    if (at !== -1) APP.selectedIndex = at;
+    ensureVisible(APP, key);
+    draw();
+    if (opts && opts.focus) focusRow(APP);
+    if (window.SMDetail) SMDetail.render(APP, key);
+  }
+  /* Move the selection by delta rows (j/k), skipping group headers. When the
+   * selected row has just left the list, from where it was (SMView.moveIndex). */
+  function move(APP, delta) {
+    var lines = APP.lines || [];
+    var j = SMView.moveIndex(lines, APP.selectedKey, APP.selectedKey ? APP.selectedIndex : null, delta);
+    if (j < 0) return;
+    select(APP, lines[j].key, { focus: true });
+  }
+  /* Remember where the selected row is before the lines change. */
+  function rememberSelection(APP) {
+    var at = APP.selectedKey ? indexOfKey(APP, APP.selectedKey) : -1;
+    if (at !== -1) APP.selectedIndex = at;
+  }
+  return { init: init, setRows: setRows, refresh: refresh, show: show, select: select, move: move, focusRow: focusRow, rememberSelection: rememberSelection,
+    ensureVisible: ensureVisible, rowHeight: function () { return rowH; } };
 })();

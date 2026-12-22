@@ -1,46 +1,100 @@
-/* SM:map — host -> share -> finding tree, click a node to filter the workbench */
+/* SM:map — host -> share -> finding tree of the list's rows, with those of each
+ * severity counted in columns.
+ *
+ * Open/closed state is kept per node across renders, share leaves are only built
+ * when a share is opened, at most LEAF_CAP at a time, and each host's and
+ * share's filter button narrows the current query without dropping the rest of
+ * it. */
 var SMMap = (function () {
-  var SEV = SMSort.SEV;
-  function worst(items) { var b = "Gray"; items.forEach(function (r) { if ((SEV[r.severity] == null ? 9 : SEV[r.severity]) < (SEV[b] == null ? 9 : SEV[b])) b = r.severity; }); return b; }
-  function group(arr, key) { var o = {}; arr.forEach(function (r) { (o[r[key] || "(unknown)"] = o[r[key] || "(unknown)"] || []).push(r); }); return o; }
+  "use strict";
+  var LEAF_CAP = 200, HOST_CAP = 500;
+
+  function filterBtn(APP, label, host, share) {
+    return SMDom.el("button", { type: "button", class: "sm-link sm-map-jump", text: "Filter", title: "Show only " + label + " in the workbench",
+      "aria-label": "Filter to " + label,
+      onclick: function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        APP.setQuery(SMView.mapFilter(APP.query, host, share));
+        APP.setView("workbench");
+      } });
+  }
+  function leaves(APP, sEl, s, limit) {
+    var items = SMSort.sortFindings(s.items, APP.sortKeys);
+    items.slice(0, limit).forEach(function (r) {
+      var row = APP.rowByKey["file:" + r.group], st = row ? SMView.rowStatus(row, APP.store.entry) : APP.store.entry(r.id).status;
+      var at = SMView.location(r, ""), dir = (at.head + at.tail).split("\\").slice(r.host ? 2 : 0).join("\\");
+      var leaf = SMDom.el("button", { type: "button", class: "sm-map-leaf", title: r.logical_path || r.path }, [
+        SMDom.severity(r.severity),
+        SMDom.el("span", { class: "sm-map-leaf-name", text: r.name || r.path }),
+        SMDom.el("code", { class: "sm-dim", text: r.type === "file" ? dir : r.type }),
+        SMDom.el("span", { class: "sm-dim sm-map-rule", text: r.rule || "" }),
+        st !== "new" ? SMDom.el("span", { class: "sm-badge st-" + st, text: SMView.STATUS_LABEL[st] || st }) : null]);
+      leaf.addEventListener("click", function () { APP.setView("workbench"); APP.selectFinding(r.id); });
+      sEl.appendChild(leaf);
+    });
+    if (items.length > limit) {
+      var more = SMDom.el("button", { type: "button", class: "sm-btn sm-map-more", text: "Show " + Math.min(items.length - limit, 1000) + " more of " + (items.length - limit) });
+      more.addEventListener("click", function () { more.remove(); leaves(APP, sEl, { items: items.slice(limit) }, 1000); });
+      sEl.appendChild(more);
+    }
+  }
+  /* The severities the shown findings have: a column each. */
+  function columns(recs) {
+    return SMView.SEV_ORDER.filter(function (sev) { return recs.some(function (r) { return r.severity === sev; }); });
+  }
+  function headLine(cols) {
+    return SMDom.el("div", { class: "sm-map-line sm-map-head" }, [SMDom.el("span", { text: "Host and share" })]
+      .concat(cols.map(function (sev) { return SMDom.el("span", { class: "sm-map-sev sev-" + sev.toLowerCase(), title: sev }, [SMDom.el("i", { class: "sm-dot", "aria-hidden": "true" }), sev]); }),
+        [SMDom.el("span", { class: "sm-map-total", text: "All" }), SMDom.el("span")]));
+  }
+  function summary(cols, node, filter, extra) {
+    return SMDom.el("summary", { class: "sm-map-sum sm-map-line" }, [
+      SMDom.el("span", { class: "sm-map-label" }, [SMDom.icon("chevron"), SMDom.el("span", { class: "sm-map-name", text: node.label }),
+        extra ? SMDom.el("span", { class: "sm-dim", text: extra }) : null])]
+      .concat(cols.map(function (sev) {
+        var n = node.sev[sev] || 0;
+        return SMDom.el("span", { class: "sm-map-n" + (n ? "" : " zero"), text: String(n), title: n + " " + sev });
+      }), [SMDom.el("span", { class: "sm-map-count", text: String(node.count) }), filter]));
+  }
 
   function render(APP) {
-    var host = document.getElementById("sm-map"); host.textContent = "";
-    var recs = APP.filtered;
-    var total = APP.model.findings.length;
-    if (recs.length !== total) {
-      host.appendChild(SMDom.el("div", { class: "sm-map-note",
-        text: "Showing " + recs.length + " of " + total + " findings (filtered). Clear filters to see the full map." }));
+    var host = document.getElementById("sm-map");
+    host.textContent = "";
+    var recs = (APP.rows || []).map(function (row) { return row.rec; }).filter(function (r) { return !r.gone; });
+    APP.mapOpen = APP.mapOpen || {};
+    if (!recs.length) {
+      host.appendChild(SMDom.el("p", { class: "sm-map-note", text: "No findings match the query." }));
+      return;
     }
-    if (!recs.length) { host.appendChild(SMDom.el("div", { class: "sm-map-note", text: "No findings match the current filter." })); return; }
-    var byHost = group(recs, "host");
-    Object.keys(byHost).sort().forEach(function (hn) {
-      var hostItems = byHost[hn];
-      var hEl = SMDom.el("details", { class: "sm-map-host", open: "" });
-      hEl.appendChild(SMDom.el("summary", { class: "sm-map-sum sev-" + worst(hostItems).toLowerCase() }, [
-        SMDom.el("span", { text: hn }), SMDom.el("span", { class: "sm-map-count", text: String(hostItems.length) })]));
-      var byShare = group(hostItems, "share");
-      Object.keys(byShare).sort().forEach(function (sh) {
-        var shareItems = byShare[sh];
-        var sEl = SMDom.el("details", { class: "sm-map-share" });
-        var sum = SMDom.el("summary", { class: "sm-map-sum sev-" + worst(shareItems).toLowerCase() }, [
-          SMDom.el("span", { text: sh === "(unknown)" ? "(host-level)" : sh }), SMDom.el("span", { class: "sm-map-count", text: String(shareItems.length) })]);
-        var jump = SMDom.el("button", { class: "sm-map-jump", text: "filter →" });
-        jump.addEventListener("click", function (ev) {
-          ev.preventDefault(); ev.stopPropagation();
-          APP.query = "host:" + hn + (sh !== "(unknown)" ? " share:" + sh : "");
-          document.getElementById("sm-query").value = APP.query; APP.applyQuery(); APP.setView("workbench");
+    var cols = columns(recs);
+    host.style.setProperty("--cols", String(cols.length));
+    host.appendChild(headLine(cols));
+    var tree = SMView.mapTree(recs);
+    tree.slice(0, HOST_CAP).forEach(function (h) {
+      var hEl = SMDom.el("details", { class: "sm-map-host" });
+      hEl.open = APP.mapOpen[h.key] !== undefined ? APP.mapOpen[h.key] : tree.length <= 20;
+      hEl.appendChild(summary(cols, h, filterBtn(APP, h.label, h.host)));
+      var built = false;
+      function build() {
+        if (built) return; built = true;
+        h.shares.forEach(function (s) {
+          var sEl = SMDom.el("details", { class: "sm-map-share" });
+          sEl.open = !!APP.mapOpen[s.key];
+          sEl.appendChild(summary(cols, s, filterBtn(APP, (h.host ? "\\\\" + h.host + "\\" : "") + s.label, h.host, s.share),
+            s.dfs.length ? "via " + s.dfs.join(", ") : ""));
+          var filled = false;
+          function fill() { if (!filled) { filled = true; leaves(APP, sEl, s, LEAF_CAP); } }
+          if (sEl.open) fill();
+          sEl.addEventListener("toggle", function () { APP.mapOpen[s.key] = sEl.open; if (sEl.open) fill(); });
+          hEl.appendChild(sEl);
         });
-        sum.appendChild(jump); sEl.appendChild(sum);
-        SMSort.sortFindings(shareItems, null, false).forEach(function (r) {
-          var leaf = SMDom.el("div", { class: "sm-map-leaf sev-" + r.severity.toLowerCase(), title: r.path, text: r.name });
-          leaf.addEventListener("click", function () { APP.setView("workbench"); SMList.select(APP, r.id); });
-          sEl.appendChild(leaf);
-        });
-        hEl.appendChild(sEl);
-      });
+      }
+      if (hEl.open) build();
+      hEl.addEventListener("toggle", function () { APP.mapOpen[h.key] = hEl.open; if (hEl.open) build(); });
       host.appendChild(hEl);
     });
+    if (tree.length > HOST_CAP) host.appendChild(SMDom.el("p", { class: "sm-map-note",
+      text: (tree.length - HOST_CAP) + " more hosts not shown: narrow the query." }));
   }
   return { render: render };
 })();

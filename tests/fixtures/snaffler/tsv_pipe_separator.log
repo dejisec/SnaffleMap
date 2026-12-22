@@ -1,0 +1,59 @@
+[CORP\jdoe@WKS-ATK01]|2026-12-02 10:00:03Z|[Info]|Parsing args...
+[CORP\jdoe@WKS-ATK01]|2026-12-02 10:00:03Z|[Info]|Read config file from C:\Tools\snaffler.toml
+[CORP\jdoe@WKS-ATK01]|2026-12-02 10:00:03Z|[Info]|Parsed args successfully.
+[CORP\jdoe@WKS-ATK01]|2026-12-02 10:00:03Z|[Info]|Invoking DFS Discovery because no ComputerTargets or PathTargets were specified
+[CORP\jdoe@WKS-ATK01]|2026-12-02 10:00:03Z|[Info]|Getting DFS paths from AD.
+[CORP\jdoe@WKS-ATK01]|2026-12-02 10:00:03Z|[Info]|Found 0 DFS Shares in 0 namespaces.
+[CORP\jdoe@WKS-ATK01]|2026-12-02 10:00:03Z|[Info]|Invoking full domain computer discovery.
+[CORP\jdoe@WKS-ATK01]|2026-12-02 10:00:03Z|[Info]|Getting computers from AD.
+[CORP\jdoe@WKS-ATK01]|2026-12-02 10:00:04Z|[Info]|Got 1 computers from AD.
+[CORP\jdoe@WKS-ATK01]|2026-12-02 10:00:04Z|[Info]|Starting to look for readable shares...
+[CORP\jdoe@WKS-ATK01]|2026-12-02 10:00:04Z|[Info]|Created all sharefinder tasks.
+[CORP\jdoe@WKS-ATK01]|2026-12-02 10:00:04Z|[Share]|Green|\\FS03.corp.local\Apps|R
+[CORP\jdoe@WKS-ATK01]|2026-12-02 10:00:04Z|[File]|Red|KeepCSharpDbConnStringsRed|R|||Data Source=.+(;|)Password=.+(;|)|225|2025-12-01 09:00:00Z|\\FS03.corp.local\Apps\Billing\Web.config||<configuration>\n  <connectionStrings>\n    <add name="Billing" connectionString="Data Source=SQL03.corp.local;Initial Catalog=Billing;User Id=billing_app;Password=B1ll|ng-2025;" />\n  </connectionStrings>\n</configuration>\n
+[CORP\jdoe@WKS-ATK01]|2026-12-02 10:00:05Z|[File]|Yellow|KeepDbConnStringPw|R|||connectionstring.{1,200}passw|225|2025-12-01 09:00:00Z|\\FS03.corp.local\Apps\Billing\Web.config||<configuration>\n  <connectionStrings>\n    <add name="Billing" connectionString="Data Source=SQL03.corp.local;Initial Catalog=Billing;User Id=billing_app;Password=B1ll|ng-2025;" />\n  </connectionStrings>\n</configuration>\n
+[CORP\jdoe@WKS-ATK01]|2026-12-02 10:00:05Z|[File]|Red|KeepCSharpDbConnStringsRed|R|||Data Source=.+(;|)Password=.+(;|)|225|2025-12-01 09:00:00Z|\\FS03.corp.local\Apps\Billing\Web.config||<configuration>\n  <connectionStrings>\n    <add name="Billing" connectionString="Data Source=SQL03.corp.local;Initial Catalog=Billing;User Id=billing_app;Password=B1ll|ng-2025;" />\n  </connectionStrings>\n</configuration>\n
+[CORP\jdoe@WKS-ATK01]|2026-12-02 10:00:06Z|[File]|Yellow|KeepDbConnStringPw|R|||connectionstring.{1,200}passw|225|2025-12-01 09:00:00Z|\\FS03.corp.local\Apps\Billing\Web.config||<configuration>\n  <connectionStrings>\n    <add name="Billing" connectionString="Data Source=SQL03.corp.local;Initial Catalog=Billing;User Id=billing_app;Password=B1ll|ng-2025;" />\n  </connectionStrings>\n</configuration>\n
+[CORP\jdoe@WKS-ATK01]|2026-12-02 10:00:06Z|[File]|Red|KeepCmdCredentials|R|||cmdkey |132|2025-12-01 09:05:00Z|\\FS03.corp.local\Apps\Billing\run-export.cmd||@echo off\ncmdkey /generic:billing-db /user:CORP\svc_billing /pass:Bi11ing|Exp0rt\ntype export.sql | sqlcmd -S SQL03.corp.local -E\n
+[CORP\jdoe@WKS-ATK01]|2026-12-02 10:00:06Z|[Dir]|Yellow|\\FS03.corp.local\Apps\Billing\Backup
+[CORP\jdoe@WKS-ATK01]|2026-12-02 10:00:06Z|[File]|Yellow|KeepDatabaseByExtension|R|||^\.bak$|734003200|2025-11-30 23:00:05Z|\\FS03.corp.local\Apps\Billing\Backup\billing_2025-11-30.bak||.bak
+[CORP\jdoe@WKS-ATK01]|2026-12-02 10:05:03Z|[Info]|Status Update: 
+ShareFinder Tasks Completed: 0
+ShareFinder Tasks Remaining: 1
+ShareFinder Tasks Running: 1
+TreeWalker Tasks Completed: 1
+TreeWalker Tasks Remaining: 2
+TreeWalker Tasks Running: 2
+FileScanner Tasks Completed: 2
+FileScanner Tasks Remaining: 1
+FileScanner Tasks Running: 1
+93MB RAM in use.
+
+ShareScanner queue finished, rebalancing workload.
+Insufficient FileScanner queue size, rebalancing workload.
+Max ShareFinder Threads: 0
+Max TreeWalker Threads: 21
+Max FileScanner Threads: 39
+Been Snafflin' for 00:05:00.0156250 and we ain't done yet...
+
+[CORP\jdoe@WKS-ATK01]|2026-12-02 10:05:03Z|[Info]|Status Update: 
+ShareFinder Tasks Completed: 1
+ShareFinder Tasks Remaining: 0
+ShareFinder Tasks Running: 0
+TreeWalker Tasks Completed: 3
+TreeWalker Tasks Remaining: 0
+TreeWalker Tasks Running: 0
+FileScanner Tasks Completed: 3
+FileScanner Tasks Remaining: 0
+FileScanner Tasks Running: 0
+93MB RAM in use.
+
+Insufficient FileScanner queue size, rebalancing workload.
+Max ShareFinder Threads: 0
+Max TreeWalker Threads: 22
+Max FileScanner Threads: 38
+Been Snafflin' for 00:05:00.0176250 and we ain't done yet...
+
+[CORP\jdoe@WKS-ATK01]|2026-12-02 10:05:03Z|[Info]|Finished at 12/2/2026 5:05:03 AM
+[CORP\jdoe@WKS-ATK01]|2026-12-02 10:05:03Z|[Info]|Snafflin' took 00:05:00.0196250
+Snaffler out.

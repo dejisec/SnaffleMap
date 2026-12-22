@@ -1,128 +1,161 @@
-"""Sorters for SnaffleMap result sets.
+"""Sorting of SnaffleMap findings.
 
-Public API
-----------
-apply_sort(result_set, keys) -> ResultSet
-    Sort the files, shares, and dirs lists in *result_set* independently,
-    using *keys* as an ordered list of sort criteria (first = primary).
+A sort specification is a list of keys, primary first, each optionally
+prefixed with ``-`` for descending order: ``severity,-score,path``. Keys:
+
+* ``severity``: Snaffler's order, Black first (``-severity``: Gray first);
+* ``score``: enrichment score, lowest first (``-score``: highest first);
+* ``path`` (logical path), ``host``, ``share``, ``rule``: case-insensitive;
+* ``size``, ``modified``: files only; ``found``: Snaffler's log time;
+* ``type``: files, then shares, then dirs.
+
+A finding without a value for a key (a share's size, an unenriched score)
+sorts after those with one, in either direction. Sorting is stable, and
+severity, path and finding id (ascending) break remaining ties, so the order
+does not depend on input order.
 """
 
 from __future__ import annotations
 
-from snafflemap.models import ResultSet
+import dataclasses
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass
+from typing import Any, TypeVar
+
+from snafflemap.analysis.models import Enrichment
+from snafflemap.models import FileResult, Finding, ResultSet, finding_rule
+
+__all__ = [
+    "SORT_KEYS",
+    "SortError",
+    "SortKey",
+    "apply_sort",
+    "parse_sort_keys",
+    "sort_findings",
+]
+
+_F = TypeVar("_F", bound=Finding)
+_Extractor = Callable[[Finding, Mapping[str, Enrichment] | None], Any]
+
+_TYPE_RANK = {"file": 0, "share": 1, "dir": 2}
 
 
-def _file_key_for(key: str):
-    """Return a single-attribute key function for a FileResult."""
-    match key:
-        case "severity":
-            return lambda f: f.severity.sort_key
-        case "modified":
-            return lambda f: f.modified_date
-        case "path":
-            return lambda f: f.file_path.lower()
-        case "rule":
-            return lambda f: f.rule_name.lower()
-        case "size":
-            return lambda f: f.file_size
-        case _:
-            return None
+def _text(value: str | None) -> str | None:
+    return value.lower() if value else None
 
 
-def _share_key_for(key: str):
-    """Return a single-attribute key function for a ShareResult, or None."""
-    match key:
-        case "severity":
-            return lambda s: s.severity.sort_key
-        case "path":
-            return lambda s: s.share_path.lower()
-        case _:
-            return None
+def _file_attr(name: str) -> _Extractor:
+    return lambda f, _e: getattr(f, name) if isinstance(f, FileResult) else None
 
 
-def _dir_key_for(key: str):
-    """Return a single-attribute key function for a DirResult, or None."""
-    match key:
-        case "severity":
-            return lambda d: d.severity.sort_key
-        case "path":
-            return lambda d: d.dir_path.lower()
-        case _:
-            return None
+def _score(f: Finding, enrichment: Mapping[str, Enrichment] | None) -> int | None:
+    e = enrichment.get(f.finding_id) if enrichment is not None else None
+    return e.score.value if e is not None else None
 
 
-def _build_file_key(keys: list[str]):
-    """Build a tuple key function for FileResult from a list of key names."""
-    extractors = [_file_key_for(k) for k in keys if _file_key_for(k) is not None]
-    if not extractors:
-        # No valid keys — return a constant so sort is a stable no-op
-        return lambda f: ()
-    return lambda f: tuple(fn(f) for fn in extractors)
+_EXTRACTORS: dict[str, _Extractor] = {
+    "severity": lambda f, _e: f.severity.sort_key,
+    "score": _score,
+    "path": lambda f, _e: _text(f.logical_path),
+    "host": lambda f, _e: _text(f.hostname),
+    "share": lambda f, _e: _text(f.share_name),
+    "rule": lambda f, _e: _text(finding_rule(f)),
+    "size": _file_attr("file_size"),
+    "modified": _file_attr("modified_date"),
+    "found": lambda f, _e: f.found_at,
+    "type": lambda f, _e: _TYPE_RANK[f.kind],
+}
+
+SORT_KEYS: tuple[str, ...] = tuple(_EXTRACTORS)
+
+_TIE_BREAKERS = ("severity", "path")
 
 
-def _build_share_key(keys: list[str]):
-    """Build a tuple key function for ShareResult.
+class SortError(ValueError):
+    """An invalid sort specification."""
 
-    Unknown keys are ignored.  If none of the supplied keys are valid the
-    fallback is (severity, path).
+
+@dataclass(frozen=True)
+class SortKey:
+    name: str
+    descending: bool = False
+
+    def __str__(self) -> str:
+        return ("-" if self.descending else "") + self.name
+
+
+def parse_sort_keys(spec: str | Iterable[str]) -> tuple[SortKey, ...]:
+    """Parse ``"severity,-score"`` (or its items) into keys.
+
+    A blank item or an unknown key raises :class:`SortError`.
     """
-    extractors = [_share_key_for(k) for k in keys if _share_key_for(k) is not None]
-    if not extractors:
-        # Fallback: severity then path
-        extractors = [lambda s: s.severity.sort_key, lambda s: s.share_path.lower()]
-    return lambda s: tuple(fn(s) for fn in extractors)
+    items = spec.split(",") if isinstance(spec, str) else spec
+    keys: list[SortKey] = []
+    for item in items:
+        token = item.strip()
+        if not token:
+            raise SortError(f"empty sort key in {spec!r}")
+        descending = token.startswith("-")
+        name = token.removeprefix("-").strip().lower()
+        if name not in _EXTRACTORS:
+            raise SortError(
+                f"unknown sort key {token!r}; use {', '.join(SORT_KEYS)} "
+                "(prefix '-' for descending)"
+            )
+        keys.append(SortKey(name, descending))
+    return tuple(keys)
 
 
-def _build_dir_key(keys: list[str]):
-    """Build a tuple key function for DirResult.
+def _coerce(keys: str | Iterable[str | SortKey]) -> tuple[SortKey, ...]:
+    if isinstance(keys, str):
+        return parse_sort_keys(keys)
+    out: list[SortKey] = []
+    for key in keys:
+        out.extend((key,) if isinstance(key, SortKey) else parse_sort_keys([key]))
+    return tuple(out)
 
-    Unknown keys are ignored.  If none of the supplied keys are valid the
-    fallback is (severity, path).
+
+def sort_findings(
+    findings: Iterable[_F],
+    keys: str | Iterable[str | SortKey],
+    enrichment: Mapping[str, Enrichment] | None = None,
+) -> list[_F]:
+    """*findings* sorted by *keys*, a specification string or its items.
+
+    *enrichment* (``finding_id -> Enrichment``) is required for ``score``.
     """
-    extractors = [_dir_key_for(k) for k in keys if _dir_key_for(k) is not None]
-    if not extractors:
-        # Fallback: severity then path
-        extractors = [lambda d: d.severity.sort_key, lambda d: d.dir_path.lower()]
-    return lambda d: tuple(fn(d) for fn in extractors)
+    parsed = _coerce(keys)
+    if enrichment is None and any(k.name == "score" for k in parsed):
+        raise SortError("sorting by score needs enrichment")
+    named = {k.name for k in parsed}
+    passes = [*parsed, *(SortKey(n) for n in _TIE_BREAKERS if n not in named)]
+    # Stable passes from the least significant key up; the initial sort makes the
+    # finding id the final tie-breaker. The flag sorts missing values (None) last
+    # in both directions.
+    out = sorted(findings, key=lambda f: f.finding_id)
+    for key in reversed(passes):
+        extract = _EXTRACTORS[key.name]
+
+        def sort_key(
+            f: Finding, x: _Extractor = extract, desc: bool = key.descending
+        ) -> tuple[bool, Any]:
+            v = x(f, enrichment)
+            return ((v is None) != desc, 0 if v is None else v)
+
+        out.sort(key=sort_key, reverse=key.descending)
+    return out
 
 
-def _score_key(enrichment):
-    """Return a key fn that sorts by descending enrichment score (highest first)."""
-    if not enrichment:
-        return lambda r: 0
-
-    def key(r):
-        e = enrichment.get(r.finding_id)
-        return -(e.score.value if e is not None else 0)
-
-    return key
-
-
-def apply_sort(result_set: ResultSet, keys: list[str], enrichment=None) -> ResultSet:
-    """Return a new ResultSet with each list independently sorted by *keys*.
-
-    Supported keys: "severity", "modified", "path", "rule", "size" (files), plus
-    "score" (all types) when *enrichment* (finding_id -> Enrichment) is supplied.
-    Unknown keys are ignored. "score" sorts highest-first.
-    """
-
-    def build(base_builder, keys_):
-        score_in = "score" in keys_
-        non_score = [k for k in keys_ if k != "score"]
-        base = base_builder(non_score)
-        if not score_in:
-            return base
-        skey = _score_key(enrichment)
-        # score is applied as the PRIMARY key (listed first), base keys break ties
-        return lambda r: (skey(r), base(r))
-
-    sorted_files = sorted(result_set.files, key=build(_build_file_key, keys))
-    sorted_shares = sorted(result_set.shares, key=build(_build_share_key, keys))
-    sorted_dirs = sorted(result_set.dirs, key=build(_build_dir_key, keys))
-
-    return ResultSet(
-        files=sorted_files,
-        shares=sorted_shares,
-        dirs=sorted_dirs,
-        warnings=result_set.warnings,
+def apply_sort(
+    result_set: ResultSet,
+    keys: str | Iterable[str | SortKey],
+    enrichment: Mapping[str, Enrichment] | None = None,
+) -> ResultSet:
+    """A copy of *result_set* with files, shares and dirs each sorted by *keys*."""
+    parsed = _coerce(keys)
+    return dataclasses.replace(
+        result_set,
+        files=sort_findings(result_set.files, parsed, enrichment),
+        shares=sort_findings(result_set.shares, parsed, enrichment),
+        dirs=sort_findings(result_set.dirs, parsed, enrichment),
     )

@@ -1,19 +1,19 @@
-from pathlib import Path
+from __future__ import annotations
+
+import os
+import shutil
+
 import pytest
 
-FIXTURES_DIR = Path(__file__).parent / "fixtures"
 
-
-@pytest.fixture
-def sample_tsv() -> Path:
-    return FIXTURES_DIR / "sample.tsv"
-
-
-@pytest.fixture
-def sample_json() -> Path:
-    return FIXTURES_DIR / "sample.json"
-
-
-@pytest.fixture
-def malformed_tsv() -> Path:
-    return FIXTURES_DIR / "malformed.tsv"
+@pytest.fixture(scope="session")
+def node() -> str:
+    """Without node the test is skipped, but fails in CI, where a missing node must
+    not silently drop the JavaScript checks.
+    """
+    found = shutil.which("node")
+    if found is None:
+        if os.environ.get("CI"):
+            pytest.fail("node is required in CI but was not found on PATH")
+        pytest.skip("node not installed")
+    return found
